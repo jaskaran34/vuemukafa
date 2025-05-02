@@ -10,10 +10,21 @@ pipeline {
         PRIVATE_USER = 'jsqa'
         DEST_DIR = '/home/jsqa/mukafa-frontend'
         PRIVATE_IP = '10.0.2.46'
-        BASTION_IP = '51.112.38.2' // Replace with real bastion public IP
+        BASTION_IP = '51.112.38.2'
+        SSH_CREDENTIALS_ID = 'jenkins-ssh'
+        ENV_FILE_CREDENTIAL_ID = 'mukafa-env-file-prod'
+        BUILD_ENV = 'prod'
     }
 
     stages {
+        stage('Inject Env File') {
+            steps {
+                withCredentials([file(credentialsId: "${ENV_FILE_CREDENTIAL_ID}", variable: 'ENV_FILE')]) {
+                    sh 'cp "$ENV_FILE" ".env.${BUILD_ENV}"'
+                }
+            }
+        }
+
         stage('Install Dependencies') {
             steps {
                 sh 'npm install'
@@ -22,21 +33,38 @@ pipeline {
 
         stage('Build') {
             steps {
-                sh 'npm run build:prod'
+                sh "npm run build:${BUILD_ENV}"
+            }
+        }
+
+        stage('Archive dist') {
+            steps {
+                sh 'tar czf dist.tar.gz -C dist .'
             }
         }
 
         stage('Deploy to Private EC2') {
             steps {
-                sshagent(['jenkins-ssh']) {
+                sshagent([SSH_CREDENTIALS_ID]) {
                     sh '''
-                    scp -o UserKnownHostsFile=/dev/null \
-                        -o StrictHostKeyChecking=no \
+                    scp -o StrictHostKeyChecking=no \
+                        -o UserKnownHostsFile=/dev/null \
                         -o ProxyCommand="ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -W %h:%p ${BASTION_USER}@${BASTION_IP}" \
-                        -r dist/* ${PRIVATE_USER}@${PRIVATE_IP}:${DEST_DIR}/
+                        dist.tar.gz ${PRIVATE_USER}@${PRIVATE_IP}:${DEST_DIR}/
+
+                    ssh -o StrictHostKeyChecking=no \
+                        -o UserKnownHostsFile=/dev/null \
+                        -o ProxyCommand="ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -W %h:%p ${BASTION_USER}@${BASTION_IP}" \
+                        ${PRIVATE_USER}@${PRIVATE_IP} "cd ${DEST_DIR} && tar xzf dist.tar.gz && rm dist.tar.gz"
                     '''
                 }
             }
+        }
+    }
+
+    post {
+        cleanup {
+            sh 'rm -f .env.${BUILD_ENV}'
         }
     }
 }
