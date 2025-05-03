@@ -207,9 +207,9 @@ export default function login_code(){
             Authorization: `Bearer ${authStore.token}`
           }
         });
-    
+        console.log(res.data);
         if (res.status === 200) {
-       //   console.log(res);
+         
           return res.data;
         } else {
           throw new Error('Failed to find member');
