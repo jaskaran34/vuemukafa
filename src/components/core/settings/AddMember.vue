@@ -70,7 +70,7 @@ const fetchTransactions = async (pageurl = null) => {
 }
 
 onMounted(async()=>{
-
+ console.log(authStore.baseURL);
   if (authStore.token) {
     
     fetchTransactions();
