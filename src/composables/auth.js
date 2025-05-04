@@ -465,6 +465,7 @@ if(getstaffid!="Error"){
     const register_member= async(member)=>{
       let url =`${authStore.baseURL}/partner/register`;
 
+      console.log(url);
      let obj={
             "email":member.member_email,
             "name":member.member_name,
