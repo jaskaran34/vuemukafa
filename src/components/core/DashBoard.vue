@@ -53,7 +53,7 @@ const apiData = res.WeeklyTransactionSummary;
 
 weeklyTxnLabels.value = [...apiData.map(item => item.txn_date)];
  
-console.log(weeklyTxnLabels);
+//console.log(weeklyTxnLabels);
 //console.log("Converted Labels:", weeklyTxnLabels.value[0]);
 
 weeklyTxnPurchases.value = [...apiData.map(item => Number(item.purchases))];
