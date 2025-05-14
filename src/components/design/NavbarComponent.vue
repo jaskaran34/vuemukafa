@@ -16,10 +16,10 @@ onMounted(async () => {
   if(authStore.user_type){
   profile_pic.value = user.avatar;
 
-  if (authStore.user_type === 'P') {
+  if (authStore.user_type === 'partner') {
     login_type.value = "Partner";
   }
-  if (authStore.user_type === 'S') {
+  if (authStore.user_type === 'staff') {
     login_type.value = "Staff";
   }
 

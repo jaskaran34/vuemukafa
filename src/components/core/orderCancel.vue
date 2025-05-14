@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted,watch } from "vue";
 import login_code from '@/composables/auth.js';
-const { allorders,cancel_transaction,sendotp,verify_otp_backend} = login_code();
+const { allorders,cancel_order,sendotp,verify_otp_backend} = login_code();
 import { useAuthStore } from '@/store/authStore';
 const mukafa_no = ref("");
 import { v4 as uuidv4 } from 'uuid';
@@ -12,6 +12,7 @@ import { useRoute, useRouter } from 'vue-router';
 const route = useRoute();
 const router = useRouter();
 
+const cancel_type=ref('');
 const btn_disabled=ref('');
 const init_cancel =ref(false);
 const partial_cancel =ref(false);
@@ -40,6 +41,8 @@ const balance_after_cancel=ref();
 
 const cancel_tran_id=ref();
 const cancel_remarks=ref();
+
+const remarks=ref('');
 
 
 
@@ -88,7 +91,7 @@ const fetchTransactions = async (pageurl = null) => {
   try{
     
    const res= await allorders(pageurl,params);
-   console.log(res);
+   //console.log(res.data);
     
   
     transactions.value = res.data.data;
@@ -114,13 +117,14 @@ const formatDate = (dateString) => {
 const transcation_cancel=async(id)=>{
 
 
+    
   try{
-    let cancel_type= document.getElementById('cancel_type').value;
+    
 
     
    let partial_amount;
 
-   if(cancel_type=='F'){
+   if(cancel_type.value=='F'){
      partial_amount=null;
    }
    else{
@@ -129,16 +133,16 @@ const transcation_cancel=async(id)=>{
 
    
 
-     let remarks= document.getElementById('remarks').value;
+   
 
      let data ={
-        "remarks": remarks,
-        "cancel_type": cancel_type,
+        "remarks": remarks.value,
+        "cancel_type": cancel_type.value,
         "amount": partial_amount
     };
 
 
-    let res=await cancel_transaction(id,data);
+    let res=await cancel_order(id,data);
  
     if(res.msg=='cancelled'){
 
@@ -150,10 +154,10 @@ const transcation_cancel=async(id)=>{
 else{       
  let targetId=res.refrence_tran_id;
  const foundTransaction = transactions.value.find(item => item.id == targetId);
- if(cancel_type=='F'){
+ if(cancel_type.value=='F'){
   foundTransaction.status='completed';
    }
-   else if(cancel_type=='P'){
+   else if(cancel_type.value=='P'){
   foundTransaction.status='Partially Cancelled';
    }
 
@@ -209,9 +213,15 @@ const reloadRoute = async() => {
     router.push({ name: 'reload', query: { targetRoute: JSON.stringify(currentRoute) } }); 
   };
 
-const cancel=async(order,index)=>{
+const cancel=async(order,cancel_flag,index)=>{
 
- 
+
+    if(cancel_flag=='C'){
+        cancel_type.value='P';
+    }
+   else{
+        cancel_type.value='F';
+    }
   cancelledTransactionIds.value={};
 
   if(btn_disabled.value){
@@ -231,7 +241,7 @@ const cancel=async(order,index)=>{
 
   cancelledTransactionIds.value[order] = `Transaction ${order} `;
   
-  console.log(cancelledTransactionIds.value);
+  //console.log(cancelledTransactionIds.value);
   
   //transcation_cancel(id);
 }
@@ -275,7 +285,7 @@ const filterTransactions = (status) => {
 
 const show_hide_partial= ()=>{ 
   
-  if(document.getElementById('cancel_type').value=='F'){
+  if(cancel_type.value=='F'){
     partial_cancel.value=false;
   }
   else{
@@ -425,7 +435,7 @@ const show_hide_partial= ()=>{
                         <td style="text-align: right;">{{ transaction.redeemed_points  }}</td>
                        
                         <td v-if="transaction.status=='pending' ">
-                            <button @click="cancel(transaction.note,index)" class="btn btn-danger" :id="'cancel_refund_btn_' + index">Cancel / Refund</button>
+                            <button @click="cancel(transaction.note,transaction.cancel_flag,index)" class="btn btn-danger" :id="'cancel_refund_btn_' + index">Cancel / Refund</button>
                         </td>
                         <td v-else> {{transaction.status }}</td>
                         
@@ -435,7 +445,7 @@ const show_hide_partial= ()=>{
                         <div class="card p-4">
         <!-- Everything in a flex row -->
         <div class="d-flex justify-content-between align-items-center mb-3">
-          <p class="mb-0 me-3">Are you sure you want to cancel transaction <b> #{{ transaction.note }} </b></p>
+          <p class="mb-0 me-3">Are you sure you want to cancel Order <b> #{{ transaction.note }} </b></p>
 
             <!-- OTP input field and Submit button aligned on the same line -->
             <div class="d-flex align-items-center me-3">
@@ -452,15 +462,16 @@ const show_hide_partial= ()=>{
     <div class="card p-4">
         <!-- Everything in a flex row -->
         <div class="d-flex justify-content-between align-items-center mb-3">
-            <p class="mb-0 me-3">transaction #{{ transaction.note }}?</p>
+            <p class="mb-0 me-3">Order #{{ transaction.note }}?</p>
 
            
 
             <div class="d-flex align-items-center">
                 <label for="otp" class="form-label mb-0 me-2">Cancellation Type</label>
-                <select class="form-control" id="cancel_type" @change="show_hide_partial()" style="width: 150px !important;">
-                  <option value="F" v-if="transaction.cancel_flag!='C'">Full Transaction</option>
-                  <option value="P"  v-if="transaction.type=='Credit'">Partial</option>
+                <select class="form-control" v-model="cancel_type" @change="show_hide_partial()" 
+                style="width: 150px !important;">
+                  <option value="F" v-if="transaction.cancel_flag!='C'" >Full</option>
+                  <option value="P" >Partial</option>
 
                 </select>
             </div>
@@ -474,12 +485,12 @@ const show_hide_partial= ()=>{
 
             <div class="d-flex align-items-center">
                 <label for="Remarks" class="form-label mb-0 me-2">Remarks:</label>
-                <input type="textarea"    class="form-control" id="remarks" placeholder="Enter Remarks" 
+                <input type="textarea"    class="form-control" v-model="remarks" placeholder="Enter Remarks" 
                 style="width: 250px !important;height: 100px;">
             </div>
 
             <!-- Submit and Close buttons -->
-            <button @click="transcation_cancel(transaction.id)" class="btn btn-danger ms-2">Submit</button>
+            <button @click="transcation_cancel(transaction.note)" class="btn btn-danger ms-2">Submit</button>
             <button @click="revert(transaction.id)" class="btn btn-success ms-2">Close</button>
         </div>
     </div>

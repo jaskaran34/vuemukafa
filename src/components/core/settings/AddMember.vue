@@ -1,13 +1,14 @@
 <script setup>
 import { ref,onMounted, computed,watch } from 'vue';
 import login_code from '@/composables/auth.js';
-const { register_member,all_members,sendotp,verify_otp_backend,member_status_update } = login_code();
+const { register_member,all_members,sendotp,verify_otp_backend,member_status_update,downloadQRCode } = login_code();
 import { v4 as uuidv4 } from 'uuid';
 
 import { useRoute, useRouter } from 'vue-router';
 
 const route = useRoute();
 const router = useRouter();
+
 
 import { useAuthStore } from '@/store/authStore';
 const authStore = useAuthStore();
@@ -90,6 +91,11 @@ const reloadRoute = async() => {
     router.push({ name: 'reload', query: { targetRoute: JSON.stringify(currentRoute) } }); 
   };
 
+
+  function downloadQRCode_scanner(member, partner_name) {
+
+     downloadQRCode(member, partner_name);
+}
 
 const form = ref({
   member_name: '',
@@ -360,7 +366,7 @@ const onStatusChange = async(mukafa_no,active)=>{
 
       </th>
       
-      <th colspan="6" class="text-end">
+      <th colspan="7" class="text-end">
         <div class="d-flex justify-content-end align-items-center">
           <button
             class="btn btn-light me-1"
@@ -408,6 +414,7 @@ const onStatusChange = async(mukafa_no,active)=>{
           <th>Pending</th>
           <th>created at</th>
           <th>Status</th>
+          <th>Qr</th>
         </tr>
       </thead>
       <tbody>
@@ -437,6 +444,9 @@ const onStatusChange = async(mukafa_no,active)=>{
             <option value="N" class="text-warning">Inactive</option>
           </select>
 </td>
+<td>
+          <a href="#" @click.prevent="downloadQRCode_scanner(member.mukafa_number,member.partner_name)">Download</a>
+        </td>
           
 
         </tr>

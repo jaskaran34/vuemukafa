@@ -26,8 +26,8 @@ const submitForm = () => {
             required
           >
             <option value="" disabled selected>Select Login As</option>
-            <option value="P">Partner</option>
-            <option value="S">Member</option>
+            <option value="partner">Partner</option>
+            <option value="staff">Staff</option>
           </select>
 
           </div>

@@ -1,5 +1,19 @@
 <script setup>
- /*
+import { useAuthStore } from '@/store/authStore';
+const authStore = useAuthStore();
+import { ref,onMounted } from 'vue';
+
+const login_mode=ref('');
+const partnerallowed = ref(['partner']);
+//const staffallowed = ref(['staff']);
+const partnerStaffAllowed = ref(['partner','staff']);
+
+onMounted(async () => {
+ login_mode.value=authStore.user_type;
+});
+
+
+/*
  import { useRoute } from "vue-router";
  const route = useRoute();
 
@@ -15,51 +29,57 @@
         </div>
     
   </div>
+  
       <ul class="nav flex-column">
-        <li class="nav-item mt-4">
+        <li class="nav-item mt-4" v-if="partnerStaffAllowed.includes(login_mode)">
           <router-link class="nav-link" :to="{ name: 'Dashboard' }">Dashboard</router-link>
         </li>
-        <li class="nav-item">
+        <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)"> 
         <router-link class="nav-link" 
                :to="{ name: 'settings_addmember' }">Register Customer</router-link>
               </li>
 
               
-              <li class="nav-item">
+              <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
           <router-link class="nav-link"
             :to="{ name: 'addPurchase' }">Add Purchase</router-link>
         </li>
 
-              <li class="nav-item">
+              <li class="nav-item" v-if="partnerallowed.includes(login_mode)">
           <router-link class="nav-link"
             :to="{ name: 'issue_points' }">Issue Points</router-link>
         </li>
 
-        <li class="nav-item">
+        <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
           <router-link class="nav-link"
            :to="{ name: 'redumption' }">Redemption</router-link>
         </li>
 
-        <li class="nav-item">
+        <li class="nav-item" v-if="partnerallowed.includes(login_mode)">
           <router-link class="nav-link"
             :to="{ name: 'return' }">Cancellation / Return</router-link>
         </li>
         
-        <li class="nav-item">
+        <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
           <router-link class="nav-link"
             :to="{ name: 'order_cancel' }">Order Cancel</router-link>
         </li>
 
+        <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
+          <router-link class="nav-link"
+            :to="{ name: 'verify_mobile' }">Find User (Mobile)</router-link>
+        </li>
+
         <!--
         
-        <li class="nav-item">
+        <li class="nav-item" v-if="partnerallowed.includes(login_mode)">
           <router-link class="nav-link"
             :to="{ name: 'cancel_completed' }">Cancel Completed Orders</router-link>
         </li>
         
 -->
 
-        <li class="nav-item">
+        <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
           <a
             class="nav-link dropdown-toggle"
             href="#reports"
@@ -71,24 +91,21 @@
           </a>
           <div class="collapse" id="reports">
             <ul class="list-unstyled ps-3">
-              <li>
-                <router-link class="nav-link" 
-               :to="{ name: 'verify_mobile' }">Find User</router-link>
-              </li>
+              
              
-              <li>
+              <li v-if="partnerStaffAllowed.includes(login_mode)">
                 <router-link class="nav-link" 
                  :to="{ name: 'report_transactions' }">Transactions</router-link>
               </li>
-              <li>
+              <li v-if="partnerallowed.includes(login_mode)">
                 <router-link class="nav-link" 
                :to="{ name: 'report_refunds' }">Refunds</router-link>
               </li>
-              <li>
+              <li v-if="partnerallowed.includes(login_mode)">
                 <router-link class="nav-link" 
                 :to="{ name: 'report_cancel' }">Cancellation</router-link>
               </li>
-              <li>
+              <li v-if="partnerallowed.includes(login_mode)">
                 <router-link class="nav-link" 
               :to="{ name: 'report_settle' }">Settlements</router-link>
               </li>
@@ -97,7 +114,7 @@
         </li>
         
 
-        <li class="nav-item">
+        <li class="nav-item" v-if="partnerallowed.includes(login_mode)">
           <a
             class="nav-link dropdown-toggle"
             href="#settings"
@@ -109,21 +126,21 @@
           </a>
           <div class="collapse" id="settings">
             <ul class="list-unstyled ps-3">
-              <li>
+              <li v-if="partnerallowed.includes(login_mode)">
                 <router-link class="nav-link" 
                  :to="{ name: 'settings_addstaff' }">Add Staff</router-link>
               </li>
 
-              <li>
+              <li v-if="partnerallowed.includes(login_mode)">
                 <router-link class="nav-link" 
                  :to="{ name: 'alertSettings' }">alertSettings</router-link>
               </li>
               
-              <li>
+              <li v-if="partnerallowed.includes(login_mode)">
                 <router-link class="nav-link" 
                :to="{ name: 'settings_bankaccounts' }">Bank Accounts</router-link>
               </li>
-              <li>
+              <li v-if="partnerallowed.includes(login_mode)">
                 <router-link class="nav-link" 
                :to="{ name: 'RefundSetting' }">Refund Setting</router-link>
               </li>
