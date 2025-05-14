@@ -2,7 +2,7 @@
 import axios from 'axios';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/store/authStore';
-
+import QRCode from 'qrcode'
 
 export default function login_code(){
 
@@ -43,7 +43,7 @@ export default function login_code(){
                  }
                  setstaffid=getstaffid.id;
                 }
-
+                
         let url =`${authStore.baseURL}/partner/cards/${carduid}/${memberuid}/transactions/points/redeem`;
         let pts= parseInt(order_amt)* 100;
       let  obj={
@@ -88,7 +88,7 @@ export default function login_code(){
 
       try{
       let setstaffid;
-              if(authStore.user_type=='P'){
+              if(authStore.user_type=='partner'){
 
                let getstaffid= await getsuperadminstaff();
                if(getstaffid=='Error'){
@@ -96,8 +96,11 @@ export default function login_code(){
                }
                setstaffid=getstaffid.id;
               }
+              else if(authStore.user_type=='staff'){
+                setstaffid=authStore.user.id.toString();
+              }
 
-      let url =`${authStore.baseURL}/partner/cards/${carduid}/${memberuid}/transactions/purchases`;
+      let url =`${authStore.baseURL}/${authStore.user_type}/cards/${carduid}/${memberuid}/transactions/purchases`;
     let  obj={
         purchase_amount:order_amt,
         order_id:order_no,
@@ -109,6 +112,7 @@ export default function login_code(){
         Authorization: `Bearer ${authStore.token}`
       }
     });
+    console.log(res.data);
     if(res.status==201){
       return res.data;
     }
@@ -137,7 +141,7 @@ export default function login_code(){
 
     const findmember = async (memberuid) => {
       try {
-        let url = `${authStore.baseURL}/partner/member/${memberuid}`;
+        let url = `${authStore.baseURL}/${authStore.user_type}/member/${memberuid}`;
         let res = await axios.get(url, {
           headers: {
             Authorization: `Bearer ${authStore.token}`
@@ -157,7 +161,7 @@ export default function login_code(){
 
     const member_tran_history = async (memberuid) => {
       try {
-        let url = `${authStore.baseURL}/partner/transaction/member/${memberuid}`;
+        let url = `${authStore.baseURL}/${authStore.user_type}/transaction/member/${memberuid}`;
         let res = await axios.get(url, {
           headers: {
             Authorization: `Bearer ${authStore.token}`
@@ -178,7 +182,7 @@ export default function login_code(){
     const verify_otp_backend= async (message_id,mukafa_no,request_type,otp) => {
 
       try {
-        let url = `${authStore.baseURL}/partner/verify_otp/${message_id}/${mukafa_no}/${request_type}/${otp}`;
+        let url = `${authStore.baseURL}/${authStore.user_type}/verify_otp/${message_id}/${mukafa_no}/${request_type}/${otp}`;
       
         let res = await axios.get(url, {
           headers: {
@@ -201,13 +205,13 @@ export default function login_code(){
     const sendotp = async (message_id,mukafa_no,request_type) => {
     
       try {
-        let url = `${authStore.baseURL}/partner/otp/${message_id}/${mukafa_no}/${request_type}`;
+        let url = `${authStore.baseURL}/${authStore.user_type}/otp/${message_id}/${mukafa_no}/${request_type}`;
         let res = await axios.get(url, {
           headers: {
             Authorization: `Bearer ${authStore.token}`
           }
         });
-        console.log(res.data);
+        //console.log(res.data);
         if (res.status === 200) {
          
           return res.data;
@@ -226,7 +230,7 @@ const all_members= async(pageurl = null,params)=>{
   if (pageurl && pageurl.includes('http://dev-mukafa.js.qa/api/en-us/v1')) {
     pageurl = pageurl.replace('http://dev-mukafa.js.qa/api/en-us/v1', authStore.baseURL);
   }
-  let baseUrl =`${authStore.baseURL}/partner/member/get/all`;
+  let baseUrl =`${authStore.baseURL}/${authStore.user_type}/member/get/all`;
   const url = pageurl ||`${baseUrl}?${params.toString()}`;
   //let url =`${authStore.baseURL}/partner/member/get/all`;
   //console.log(url);
@@ -312,7 +316,7 @@ if(getstaffid!="Error"){
         "profilephone_prefix":user.profilephone_prefix
       }
 
-      let url =`${authStore.baseURL}/partner`;
+      let url =`${authStore.baseURL}/${authStore.user_type}`;
 
         let res = await axios.put(url,obj,{
             headers: {
@@ -337,7 +341,7 @@ if(getstaffid!="Error"){
 
     const logoutUser= async ()=>{
 
-      let url =`${authStore.baseURL}/partner/logout`;
+      let url =`${authStore.baseURL}/${authStore.user_type}/logout`;
       
       //console.log(authStore.token);
       
@@ -371,6 +375,37 @@ if(getstaffid!="Error"){
       
         
     }
+
+    
+
+    const cancel_order = async (id, data) => {
+      try {
+        const url = `${authStore.baseURL}/partner/orders/${id}`;
+        
+        const res = await axios.delete(url, {
+          data: data,
+          headers: {
+            Authorization: `Bearer ${authStore.token}`,
+          },
+        });
+
+        console.log(res);
+    
+        if (res.status === 200) {
+          return res.data; // Successful response
+        } else {
+          throw new Error('Unexpected status: ' + res.status);
+        }
+      } catch (error) {
+        if (error.response) {
+          // Throw the error message from the backend or fallback to a default message
+          throw new Error(error.response.data?.Error || 'Request failed with status ' + error.response.status);
+        } else {
+          // Throw the general error message if no response exists (e.g., network error)
+          throw new Error(error.message || 'Network error');
+        }
+      }
+    };
 
     const cancel_transaction = async (id, data) => {
       try {
@@ -463,15 +498,24 @@ if(getstaffid!="Error"){
 
 
     const register_member= async(member)=>{
-      let url =`${authStore.baseURL}/partner/register`;
+      let url =`${authStore.baseURL}/${authStore.user_type}/register`;
 
-      console.log(url);
+      //console.log(url);
+      //console.log(authStore.user);
+      
+      let partner_id;
+      if(authStore.user_type=='partner'){
+         partner_id=authStore.user.id.toString();
+      }
+      else if(authStore.user_type=='staff'){
+        partner_id=authStore.user.partner_id.toString();
+      }
      let obj={
             "email":member.member_email,
             "name":member.member_name,
             "phone":member.member_phone,
             "phone_prefix":member.member_countryCode,
-            "partner_id":authStore.user.id.toString(),
+            "partner_id":partner_id,
             "birthday":member.member_dob,
             "anniversary_date":member.member_ad
               }
@@ -482,16 +526,46 @@ if(getstaffid!="Error"){
           Authorization: `Bearer ${authStore.token}`
         }
       });
-
+      //console.log(res);
       if(res.status==201){
-        alert('Success');
+        //const qrCodeData = await generateQRCodeDataUrl(res.data.member.mukafa_number);
+        //sendEmailWithQRCode(qrCodeData)
+       // console.log(qrCodeData);
+        
+        //alert('Success');
        return res.data;
       }
       
     }
 
+    const sendEmailWithQRCode = async (qrCodeData) => {
+      try {
+          // Prepare the HTML content
+          let html = `<html><body><h1>Hello</h1><img src="${qrCodeData}" alt="QR Code"></body></html>`;
+  
+          // Prepare the data to be sent
+          const emailData = {
+              email: 'jaskaran9056@gmail.com',
+              subject: 'QR',
+              html: html,
+          };
+          let url=`${authStore.baseURL}/partner/send-email`;
+  
+          let response = await axios.post(url,emailData,{
+            headers: {
+              Authorization: `Bearer ${authStore.token}`
+            }
+          });
+    
+          // Handle the response
+          console.log('Email sent successfully:', response.data.message);
+      } catch (error) {
+          console.error('Error sending email:', error);
+      }
+  };
+
     const getUser= async (token) =>{
-        let url =`${authStore.baseURL}/partner`;
+        let url =`${authStore.baseURL}/${authStore.user_type}`;
 
         let res = await axios.get(url,{
             headers: {
@@ -510,7 +584,7 @@ if(getstaffid!="Error"){
     
     const member_status_update = async (mukafa_no,active) => {
 
-      let   url =`${authStore.baseURL}/partner/member_status_update`;
+      let   url =`${authStore.baseURL}/${authStore.user_type}/member_status_update`;
 
       try {
         let res = await axios.post(url,{mukafa_no,active},{
@@ -563,7 +637,7 @@ console.log(res.data);
     }
     const search_member= async (phone,phone_prefix) => {
 
-      let url =`${authStore.baseURL}/partner/findmember/${phone}/${phone_prefix}`;
+      let url =`${authStore.baseURL}/${authStore.user_type}/findmember/${phone}/${phone_prefix}`;
 
       
       let res = await axios.get(url,{
@@ -582,7 +656,7 @@ console.log(res.data);
     
     const dashboard_info= async () => {
 
-      let url =`${authStore.baseURL}/partner/dashboard/info`;
+      let url =`${authStore.baseURL}/${authStore.user_type}/dashboard/info`;
 
       
       let res = await axios.get(url,{
@@ -604,10 +678,10 @@ console.log(res.data);
     const login = async (email,password,login_type) => {
 
       let url;
-      if(login_type=='P'){
+      if(login_type=='partner'){
         url =`${authStore.baseURL}/partner/login`;
       }
-      if(login_type=='S'){
+      if(login_type=='staff'){
         url =`${authStore.baseURL}/staff/login`;
       }
         
@@ -638,7 +712,241 @@ console.log(res.data);
 
     }
    
+    const downloadQRCode = async(member, partner_name) => {
+      const dataToEncode = JSON.stringify(member)
+  
+      // Config
+      const fontFamily = 'Arial'
+      const headerFontSize = 24
+      const scanFontSize = 16
+      const partnerFontSize = 18
+      const verticalPadding = 20
+      const spacingBetweenSections = 12
+  
+      const bgColor = '#fdecee'
+      const brandColor = '#c52c50'
+      const textColor = '#222'
+  
+      const text1 = 'Mukafa'
+      const text2 = ' Loyalty Program'
+      const scanText = 'Scan to verify customer.'
+      const partnerText = `Partner: ${partner_name}`
+  
+      QRCode.toDataURL(dataToEncode, { errorCorrectionLevel: 'H', width: 300 }, (err, qrUrl) => {
+        if (err) {
+          console.error(err)
+          return
+        }
+  
+        const canvas = document.createElement('canvas')
+        const ctx = canvas.getContext('2d')
+        const qrImage = new Image()
+  
+        qrImage.onload = () => {
+          const qrWidth = qrImage.width
+          const qrHeight = qrImage.height
+  
+          // Measure header text width
+          ctx.font = `bold ${headerFontSize}px ${fontFamily}`
+          const text1Width = ctx.measureText(text1).width
+          ctx.font = `${headerFontSize}px ${fontFamily}`
+          const text2Width = ctx.measureText(text2).width
+          const headerTextWidth = text1Width + text2Width
+  
+          // Measure footer text widths
+          ctx.font = `${scanFontSize}px ${fontFamily}`
+          const scanWidth = ctx.measureText(scanText).width
+          ctx.font = `bold ${partnerFontSize}px ${fontFamily}`
+          const partnerWidth = ctx.measureText(partnerText).width
+  
+          const contentWidth = Math.max(qrWidth, headerTextWidth, scanWidth, partnerWidth)
+          const canvasWidth = contentWidth + 2 * verticalPadding
+  
+          const headerHeight = headerFontSize
+          const scanHeight = scanFontSize
+          const partnerHeight = partnerFontSize
+  
+          const canvasHeight =
+            verticalPadding + // top padding
+            headerHeight +
+            spacingBetweenSections +
+            qrHeight +
+            spacingBetweenSections +
+            scanHeight +
+            spacingBetweenSections +
+            partnerHeight +
+            verticalPadding // bottom padding
+  
+          // Set canvas
+          canvas.width = canvasWidth
+          canvas.height = canvasHeight
+  
+          // Fill background
+          ctx.fillStyle = bgColor
+          ctx.fillRect(0, 0, canvas.width, canvas.height)
+  
+          let y = verticalPadding
+  
+          // Draw header
+          const headerX = (canvas.width - headerTextWidth) / 2
+          ctx.font = `bold ${headerFontSize}px ${fontFamily}`
+          ctx.fillStyle = brandColor
+          ctx.textBaseline = 'top'
+          ctx.fillText(text1, headerX, y)
+          ctx.font = `${headerFontSize}px ${fontFamily}`
+          ctx.fillText(text2, headerX + text1Width, y)
+  
+          y += headerHeight + spacingBetweenSections
+  
+          // Draw QR
+          const qrX = (canvas.width - qrWidth) / 2
+          ctx.drawImage(qrImage, qrX, y)
+          y += qrHeight + spacingBetweenSections
+  
+          // Draw scan line (muted black)
+          ctx.font = `${scanFontSize}px ${fontFamily}`
+          ctx.fillStyle = textColor
+          ctx.textAlign = 'center'
+          ctx.fillText(scanText, canvas.width / 2, y)
+          y += scanFontSize + spacingBetweenSections
+  
+          // Draw partner line (bold)
+          ctx.font = `bold ${partnerFontSize}px ${fontFamily}`
+          ctx.fillStyle = brandColor
+          ctx.fillText(partnerText, canvas.width / 2, y)
+  
+          // Download
+          const finalUrl = canvas.toDataURL('image/png')
+          const link = document.createElement('a')
+          link.href = finalUrl
+          link.download = `qr-${member.id}.png`
+          document.body.appendChild(link)
+          link.click()
+          document.body.removeChild(link)
+        }
+  
+        qrImage.src = qrUrl
+      })
+    }
 
+
+    function generateQRCodeDataUrl(member, partner_name='Jumbosouq') {
+      const dataToEncode = JSON.stringify(member)
+    
+      // Config
+      const fontFamily = 'Arial'
+      const headerFontSize = 24
+      const scanFontSize = 16
+      const partnerFontSize = 18
+      const verticalPadding = 20
+      const spacingBetweenSections = 12
+    
+      const bgColor = '#fdecee'
+      const brandColor = '#c52c50'
+      const textColor = '#222'
+    
+      const text1 = 'Mukafa'
+      const text2 = ' Loyalty Program'
+      const scanText = 'Scan to verify customer.'
+      const partnerText = `Partner: ${partner_name}`
+    
+      return new Promise((resolve, reject) => {
+        QRCode.toDataURL(dataToEncode, { errorCorrectionLevel: 'H', width: 300 }, (err, qrUrl) => {
+          if (err) {
+            reject(err)
+            return
+          }
+    
+          const canvas = document.createElement('canvas')
+          const ctx = canvas.getContext('2d')
+          const qrImage = new Image()
+    
+          qrImage.onload = () => {
+            const qrWidth = qrImage.width
+            const qrHeight = qrImage.height
+    
+            // Measure header text width
+            ctx.font = `bold ${headerFontSize}px ${fontFamily}`
+            const text1Width = ctx.measureText(text1).width
+            ctx.font = `${headerFontSize}px ${fontFamily}`
+            const text2Width = ctx.measureText(text2).width
+            const headerTextWidth = text1Width + text2Width
+    
+            // Measure footer text widths
+            ctx.font = `${scanFontSize}px ${fontFamily}`
+            const scanWidth = ctx.measureText(scanText).width
+            ctx.font = `bold ${partnerFontSize}px ${fontFamily}`
+            const partnerWidth = ctx.measureText(partnerText).width
+    
+            const contentWidth = Math.max(qrWidth, headerTextWidth, scanWidth, partnerWidth)
+            const canvasWidth = contentWidth + 2 * verticalPadding
+    
+            const headerHeight = headerFontSize
+            const scanHeight = scanFontSize
+            const partnerHeight = partnerFontSize
+    
+            const canvasHeight =
+              verticalPadding + // top padding
+              headerHeight +
+              spacingBetweenSections +
+              qrHeight +
+              spacingBetweenSections +
+              scanHeight +
+              spacingBetweenSections +
+              partnerHeight +
+              verticalPadding // bottom padding
+    
+            // Set canvas
+            canvas.width = canvasWidth
+            canvas.height = canvasHeight
+    
+            // Fill background
+            ctx.fillStyle = bgColor
+            ctx.fillRect(0, 0, canvas.width, canvas.height)
+    
+            let y = verticalPadding
+    
+            // Draw header
+            const headerX = (canvas.width - headerTextWidth) / 2
+            ctx.font = `bold ${headerFontSize}px ${fontFamily}`
+            ctx.fillStyle = brandColor
+            ctx.textBaseline = 'top'
+            ctx.fillText(text1, headerX, y)
+            ctx.font = `${headerFontSize}px ${fontFamily}`
+            ctx.fillText(text2, headerX + text1Width, y)
+    
+            y += headerHeight + spacingBetweenSections
+    
+            // Draw QR
+            const qrX = (canvas.width - qrWidth) / 2
+            ctx.drawImage(qrImage, qrX, y)
+            y += qrHeight + spacingBetweenSections
+    
+            // Draw scan line (muted black)
+            ctx.font = `${scanFontSize}px ${fontFamily}`
+            ctx.fillStyle = textColor
+            ctx.textAlign = 'center'
+            ctx.fillText(scanText, canvas.width / 2, y)
+            y += scanFontSize + spacingBetweenSections
+    
+            // Draw partner line (bold)
+            ctx.font = `bold ${partnerFontSize}px ${fontFamily}`
+            ctx.fillStyle = brandColor
+            ctx.fillText(partnerText, canvas.width / 2, y)
+    
+            // Convert the canvas to a base64 data URL
+            const finalUrl = canvas.toDataURL('image/png')
+    
+            // Resolve the promise with the base64 data URL
+            resolve(finalUrl)
+          }
+    
+          qrImage.src = qrUrl
+        })
+      })
+    }
+
+    
     return {
         login,
         logoutUser,
@@ -664,6 +972,10 @@ console.log(res.data);
         dashboard_info,
         findtransaction,
         cancel_completed_transaction,
-        member_status_update
+        member_status_update,
+        cancel_order,
+        downloadQRCode,
+        generateQRCodeDataUrl,
+        sendEmailWithQRCode
       };
 }
