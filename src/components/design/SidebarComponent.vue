@@ -50,7 +50,7 @@ onMounted(async () => {
             :to="{ name: 'issue_points' }">Issue Points</router-link>
         </li>
 
-        <li class="nav-item" v-if="partnerallowed.includes(login_mode)">
+        <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
           <router-link class="nav-link"
            :to="{ name: 'redumption' }">Redemption</router-link>
         </li>
@@ -60,9 +60,14 @@ onMounted(async () => {
             :to="{ name: 'return' }">Cancellation / Return</router-link>
         </li>
         
-        <li class="nav-item" v-if="partnerallowed.includes(login_mode)">
+        <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
           <router-link class="nav-link"
             :to="{ name: 'order_cancel' }">Order Cancel</router-link>
+        </li>
+
+        <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
+          <router-link class="nav-link"
+            :to="{ name: 'verify_mobile' }">Find User (Mobile)</router-link>
         </li>
 
         <!--
@@ -74,7 +79,7 @@ onMounted(async () => {
         
 -->
 
-        <li class="nav-item" v-if="partnerallowed.includes(login_mode)">
+        <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
           <a
             class="nav-link dropdown-toggle"
             href="#reports"
@@ -86,12 +91,9 @@ onMounted(async () => {
           </a>
           <div class="collapse" id="reports">
             <ul class="list-unstyled ps-3">
-              <li v-if="partnerallowed.includes(login_mode)">
-                <router-link class="nav-link" 
-               :to="{ name: 'verify_mobile' }">Find User</router-link>
-              </li>
+              
              
-              <li v-if="partnerallowed.includes(login_mode)">
+              <li v-if="partnerStaffAllowed.includes(login_mode)">
                 <router-link class="nav-link" 
                  :to="{ name: 'report_transactions' }">Transactions</router-link>
               </li>

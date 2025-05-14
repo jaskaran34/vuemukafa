@@ -34,17 +34,20 @@ export default function login_code(){
 
     const redeempoints= async(order_amt,order_no,memberuid,carduid)=>{
       try{
-        let setstaffid;
-                if(authStore.user_type=='P'){
-  
-                 let getstaffid= await getsuperadminstaff();
-                 if(getstaffid=='Error'){
-                  throw new Error('No Superadmin Staff Added');
-                 }
-                 setstaffid=getstaffid.id;
-                }
+         let setstaffid;
+              if(authStore.user_type=='partner'){
+
+               let getstaffid= await getsuperadminstaff();
+               if(getstaffid=='Error'){
+                throw new Error('No Superadmin Staff Added');
+               }
+               setstaffid=getstaffid.id;
+              }
+              else if(authStore.user_type=='staff'){
+                setstaffid=authStore.user.id.toString();
+              }
                 
-        let url =`${authStore.baseURL}/partner/cards/${carduid}/${memberuid}/transactions/points/redeem`;
+        let url =`${authStore.baseURL}/${authStore.user_type}/cards/${carduid}/${memberuid}/transactions/points/redeem`;
         let pts= parseInt(order_amt)* 100;
       let  obj={
         points:pts,
@@ -53,7 +56,7 @@ export default function login_code(){
       }
 
       //console.log(obj);
-      //console.log(url);
+      console.log(url);
       let res = await axios.post(url,obj,{
         headers: {
           Authorization: `Bearer ${authStore.token}`
@@ -440,7 +443,7 @@ if(getstaffid!="Error"){
     const alltransactions= async (pageurl = null,params) =>{
       try {
         //console.log(params.toString());
-        let baseUrl =`${authStore.baseURL}/partner/transactions`;
+        let baseUrl =`${authStore.baseURL}/${authStore.user_type}/transactions`;
         if(pageurl){
           //console.log(url);console.log(params);
         }
@@ -470,7 +473,7 @@ if(getstaffid!="Error"){
     const allorders= async (pageurl = null,params) =>{
       try {
         //console.log(params.toString());
-        let baseUrl =`${authStore.baseURL}/partner/orders`;
+        let baseUrl =`${authStore.baseURL}/${authStore.user_type}/orders`;
         if(pageurl){
           //console.log(url);console.log(params);
         }
