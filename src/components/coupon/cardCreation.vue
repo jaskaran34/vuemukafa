@@ -1,0 +1,153 @@
+<script setup>
+import { reactive,onMounted } from 'vue';
+import coupon_logic from '@/composables/coupon.js';
+const { coupon_verifiers,getVerifiersDetails } = coupon_logic();
+import { useAuthStore } from '@/store/authStore';
+import {  useRouter } from 'vue-router';
+const router = useRouter();
+
+const authStore = useAuthStore();
+
+
+// Lifecycle hooks
+onMounted(async() => {
+  if (authStore.token) { 
+  
+    const data=await getVerifiersDetails();
+
+    data.forEach(verifier => {
+      const target = managers.find(m => m.role === verifier.role)
+      if (target) {
+        target.fullName = verifier.full_name
+        target.phone = verifier.phone
+        target.verified = verifier.is_verified
+        target.verifiedDate =  verifier.verified_at? verifier.verified_at.split('T')[0] : ''
+      }
+    })
+    
+  } else {
+ 
+    router.push({name: 'userLogin'});
+  }
+ 
+});
+
+const managers = reactive([
+  {
+    label: 'Manager Name',
+    role:'manager',
+    fullName: '',
+    phone: '',
+    otpSent: false,
+    otp_received: '',
+    verified: false,
+    verifiedDate: '',
+  },
+  {
+    label: 'Audit Manager',
+    role: 'audit_manager',
+    fullName: '',
+    phone: '',
+    otpSent: false,
+    otp_received: '',
+    verified: false,
+    verifiedDate: '',
+  },
+])
+
+
+const sendOtp = (manager) => {
+  if (!manager.phone.match(/^\d{8,10}$/)) {
+    alert('Enter a valid phone number (8 to 10 digits)')
+    return
+  }
+
+  manager.otpSent = true
+  console.log(`OTP sent to ${manager.phone}`)
+  alert(`OTP sent to ${manager.phone}`)
+
+  // Simulated OTP value (optional in real app)
+  manager.expectedOtp = '1234'
+}
+
+const verifyOtp = async (manager) => {
+  if (manager.otp_received === manager.expectedOtp) {
+    await coupon_verifiers(manager);
+    const date = new Date().toLocaleDateString('en-CA') // Format: YYYY-MM-DD
+    manager.verified = true
+    manager.verifiedDate = date
+    alert('OTP verified successfully!')
+  } else {
+    alert('Invalid OTP. Please try again.')
+  }
+}
+</script>
+<!--  -->
+<template>
+    <div class="container mt-4">
+      <div
+        class="row align-items-center mb-3"
+        v-for="(manager, index) in managers"
+        :key="index"
+      >
+        <div class="col-2 text-end fw-bold">
+          {{ manager.label }}
+        </div>
+  
+        <div class="col-3">
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Full Name"
+            v-model="manager.fullName"
+          />
+        </div>
+  
+        <div class="col-3">
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Phone Number"
+            v-model="manager.phone"
+          />
+        </div>
+  
+                        <div class="col-4 d-flex align-items-center gap-2">
+                <!-- ✅ Already Verified -->
+                <template v-if="manager.verified">
+                    <span class="text-success fw-bold">
+                    ✅ Verified on {{ manager.verifiedDate }}
+                    </span>
+                </template>
+
+                <!-- 🔁 Not Verified Yet -->
+                <template v-else-if="!manager.otpSent">
+                    <button class="btn btn-outline-primary" @click="sendOtp(manager)">
+                    Send OTP
+                    </button>
+                </template>
+
+                <!-- ⌨️ Show OTP Input -->
+                <template v-else>
+                    <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Enter OTP"
+                    v-model="manager.otp_received"
+                    />
+                    <button class="btn btn-success" @click="verifyOtp(manager)">
+                    Verify OTP
+                    </button>
+                </template>
+                </div>
+                            </div>
+    </div>
+  </template>
+  
+ <!--     -->
+
+  <style scoped>
+.form-control{
+    width: 250px !important;
+}
+</style>

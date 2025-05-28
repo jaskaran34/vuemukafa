@@ -32,6 +32,8 @@ import cancelCompleted from '@/components/core/cancelCompleted.vue';
 import ProfileUser from '@/components/auth/ProfileUser.vue';
 import TemporaryReload from '@/components/design/TemporaryReload.vue';
 
+import cardCreation from '@/components/coupon/cardCreation.vue';
+
 
 const routes = [
   { path: '/', redirect: '/login' },
@@ -66,6 +68,10 @@ const routes = [
 
   { path: '/cancel_completed', name: 'cancel_completed', component: cancelCompleted, meta: { requiresAuth: true } },
 
+  
+  { path: '/card_creation', name: 'card_creation', component: cardCreation, meta: { requiresAuth: true } },
+
+  
   { path: '/reload', name: 'reload', component: TemporaryReload },
   /*
   { path: '/reload/:routeName',name: 'reload',
