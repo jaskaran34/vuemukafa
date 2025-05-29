@@ -451,7 +451,7 @@ const show_hide_partial= ()=>{
             <div class="d-flex align-items-center me-3">
               
                 <label for="otp" class="form-label mb-0 me-2">Enter OTP</label>
-                <input type="text" class="form-control" value="123456" id="otp" placeholder="Enter OTP" style="width: 100px !important;">
+                <input type="text" class="form-control" id="otp" placeholder="Enter OTP" style="width: 100px !important;">
                 <button @click="verify_otp(transaction.id,transaction.cancel_flag)" class="btn btn-success ms-2">Verify Otp</button>
               </div>
             
