@@ -76,11 +76,7 @@ const logout = () => {
             />
           </a>
           <ul class="dropdown-menu" aria-labelledby="userDropdown">
-            <li>
-              <router-link class="dropdown-item" :to="{ name: 'profile' }">
-                Profile
-              </router-link>
-            </li>
+            
             <li>
               <a class="dropdown-item" @click="logout">Logout</a>
             </li>

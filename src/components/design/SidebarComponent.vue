@@ -114,7 +114,7 @@ onMounted(async () => {
         </li>
         
 
-        <li class="nav-item" v-if="partnerallowed.includes(login_mode)">
+        <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
           <a
             class="nav-link dropdown-toggle"
             href="#settings"
@@ -129,6 +129,21 @@ onMounted(async () => {
               <li v-if="partnerallowed.includes(login_mode)">
                 <router-link class="nav-link" 
                  :to="{ name: 'settings_addstaff' }">Add Staff</router-link>
+              </li>
+
+              <li v-if="partnerallowed.includes(login_mode)">
+                <router-link class="nav-link" 
+                 :to="{ name: 'api_keys' }">Api Keys</router-link>
+              </li>
+
+              <li v-if="partnerStaffAllowed.includes(login_mode)">
+                <router-link class="nav-link" 
+                 :to="{ name: 'profile' }">Profile</router-link>
+              </li>
+
+              <li v-if="partnerStaffAllowed.includes(login_mode)">
+                <router-link class="nav-link" 
+                 :to="{ name: 'update_password' }">Update Password</router-link>
               </li>
 
               <li v-if="partnerallowed.includes(login_mode)">

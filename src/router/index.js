@@ -27,13 +27,18 @@ import alertSettings from '@/components/core/settings/alertSettings.vue';
 
 import RefundSetting from '@/components/core/settings/RefundSetting.vue';
 
+import ApiKey from '@/components/core/settings/ApiKey.vue';
+
+
+
+
 import cancelCompleted from '@/components/core/cancelCompleted.vue';
 
 import ProfileUser from '@/components/auth/ProfileUser.vue';
 import TemporaryReload from '@/components/design/TemporaryReload.vue';
 
 import cardCreation from '@/components/coupon/cardCreation.vue';
-
+import UpdatePassword from '@/components/auth/UpdatePassword.vue';
 
 const routes = [
   { path: '/', redirect: '/login' },
@@ -44,6 +49,7 @@ const routes = [
 
   { path: '/alertSettings', name: 'alertSettings', component: alertSettings, meta: { requiresAuth: true } },
   { path: '/RefundSetting', name: 'RefundSetting', component: RefundSetting, meta: { requiresAuth: true } },
+  { path: '/api_keys', name: 'api_keys', component: ApiKey, meta: { requiresAuth: true } },
 
   
   { path: '/redumption', name: 'redumption', component: RedumptionCase, meta: { requiresAuth: true } },
@@ -61,6 +67,7 @@ const routes = [
   { path: '/settings_bankaccounts', name: 'settings_bankaccounts', component: BankAccounts, meta: { requiresAuth: true } },
 
   { path: '/profile', name: 'profile', component: ProfileUser, meta: { requiresAuth: true } },
+  { path: '/update_password', name: 'update_password', component: UpdatePassword, meta: { requiresAuth: true } },
 
   { path: '/settings_addmember', name: 'settings_addmember', component: AddMember, meta: { requiresAuth: true } },
 

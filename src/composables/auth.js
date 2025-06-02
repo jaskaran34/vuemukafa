@@ -541,6 +541,30 @@ if(getstaffid!="Error"){
       
     }
 
+  
+    const update_password = async (form) => {
+  try {
+    const url = `${authStore.baseURL}/${authStore.user_type}/update_password`;
+
+    const res = await axios.post(url, form, {
+      headers: {
+        Authorization: `Bearer ${authStore.token}`
+      }
+    });
+
+    if (res.status === 200) {
+      return res.data;
+    }
+    
+    return null; // fallback if status is not 200
+
+  } catch (error) {
+    console.error('Error updating password:', error.response?.data || error.message);
+    throw error; // rethrow so component can handle it too
+  }
+};
+
+    ///
     const sendEmailWithQRCode = async (qrCodeData) => {
       try {
           // Prepare the HTML content
@@ -653,6 +677,69 @@ console.log(res.data);
 
        return res.data
 
+        
+
+    }
+
+   const generateApiKey = async () => {
+  try {
+    const user_id = authStore.user.id.toString();
+    let user_type = '';
+
+    if (authStore.user_type === 'partner') {
+      user_type = 'P';
+    } else if (authStore.user_type === 'staff') {
+      user_type = 'S';
+    }
+
+    const obj = {
+      user_id,
+      user_type
+    };
+
+    const url = `${authStore.baseURL}/${authStore.user_type}/generate-key`;
+
+    const res = await axios.post(url, obj, {
+      headers: {
+        Authorization: `Bearer ${authStore.token}`
+      }
+    });
+
+     console.log(res.data);
+    if (res.status === 201) {
+      return res.data;
+    } else {
+      console.warn('Unexpected response status:', res.status);
+      return null;
+    }
+
+  } catch (error) {
+    console.error('API Key generation failed:', error.response?.data || error.message);
+    return null;
+  }
+}
+
+    const getapikey= async () => {
+
+      try {
+    const url = `${authStore.baseURL}/${authStore.user_type}/generate-key`
+
+    const res = await axios.get(url, {
+      headers: {
+        Authorization: `Bearer ${authStore.token}`
+      }
+    })
+
+    if (res.status === 200) {
+      return res.data
+    } else {
+      console.warn('Unexpected response status:', res.status)
+      return null
+    }
+  } catch (error) {
+    console.error('Failed to fetch API key:', error.response?.data || error.message)
+    return null
+  }
         
 
     }
@@ -979,6 +1066,9 @@ console.log(res.data);
         cancel_order,
         downloadQRCode,
         generateQRCodeDataUrl,
-        sendEmailWithQRCode
+        sendEmailWithQRCode,
+        getapikey,
+        generateApiKey,
+        update_password
       };
 }
