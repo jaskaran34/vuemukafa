@@ -1,0 +1,175 @@
+<script setup>
+import { reactive, computed, ref, onMounted } from 'vue'
+import coupon_logic from '@/composables/coupon.js'
+const { create_coupons, getVerifiersDetails } = coupon_logic()
+import { useAuthStore } from '@/store/authStore'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
+const authStore = useAuthStore()
+
+const showOtpForm = ref(false)
+const managerOtp = ref('')
+const auditManagerOtp = ref('')
+const otpError = ref('')
+const manager = ref({ name: 'Ravi Kumar', mobile: '+91-9876543210' })
+const auditManager = ref({ name: 'Anita Sharma', mobile: '+91-9988776655' })
+
+const rows = reactive([
+  { denomination: 50, quantity: 0 },
+  { denomination: 100, quantity: 0 },
+  { denomination: 500, quantity: 0 },
+  { denomination: 1000, quantity: 0 },
+  { denomination: 2000, quantity: 0 },
+  { denomination: 5000, quantity: 0 },
+])
+
+onMounted(async () => {
+  if (authStore.token) {
+    const data = await getVerifiersDetails();
+    data.forEach(user => {
+    if (user.role === 'manager') {
+        manager.value = { name: user.full_name, mobile: user.phone };
+    } else if (user.role === 'audit_manager') {
+        auditManager.value = { name: user.full_name, mobile: user.phone };
+    }
+});
+    
+  } else {
+    router.push({ name: 'userLogin' })
+  }
+})
+
+const totalQty = computed(() =>
+  rows.reduce((sum, row) => sum + row.quantity, 0)
+)
+
+const totalAmount = computed(() =>
+  rows.reduce((sum, row) => sum + row.denomination * row.quantity, 0)
+)
+
+const submitForm = async () => {
+  showOtpForm.value = true
+  
+}
+
+const verifyBothOtps = async() => {
+  if (!managerOtp.value || !auditManagerOtp.value) {
+    otpError.value = 'Both OTPs are required.'
+    return
+  }
+
+  const payload = {
+    coupons: rows
+      .filter(row => row.quantity > 0)
+      .map(row => ({
+        denomination: row.denomination,
+        quantity: row.quantity,
+      })),
+  }
+
+  const res = await create_coupons(payload)
+  console.log(res)
+  // Replace this with your actual verification logic
+  otpError.value = ''
+  console.log('Manager OTP:', managerOtp.value)
+  console.log('Audit OTP:', auditManagerOtp.value)
+}
+</script>
+
+<template>
+  <div class="row g-4 align-items-stretch justify-content-start mt-3" style="margin-left: 20px;">
+    <!-- Left: Coupon Creation Form -->
+    <div class="col-lg-5 col-md-12 d-flex">
+      <div class="card shadow-sm p-4 bg-white w-100 h-100">
+        <h5 class="mb-1">Create Coupons</h5>
+        <form @submit.prevent="submitForm">
+          <table class="table table-bordered">
+            <thead>
+              <tr>
+                <th>Denomination</th>
+                <th>Quantity</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="(row, index) in rows" :key="index">
+                <td>{{ row.denomination }}</td>
+                <td>
+                  <input
+                    type="number"
+                    class="form-control"
+                    v-model.number="row.quantity"
+                    min="0"
+                  />
+                </td>
+                <td>{{ row.denomination * row.quantity }}</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td><strong>Total</strong></td>
+                <td><strong>{{ totalQty }}</strong></td>
+                <td><strong>{{ totalAmount }}</strong></td>
+              </tr>
+            </tfoot>
+          </table>
+          <button type="submit" class="btn btn-warning" style="width: 100%;">Create</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Right: OTP Verification Form -->
+    <div class="col-lg-5 col-md-12 d-flex" v-if="showOtpForm">
+      <div class="card shadow-sm p-4 bg-light w-100 h-100">
+        <h5 class="mb-4 text-center">Enter OTPs sent to Manager and Audit Manager</h5>
+
+        <!-- Manager -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Manager:</label>
+          <div class="d-flex justify-content-between small text-muted mb-1">
+            <span>{{ manager.name }}</span>
+            <span>{{ manager.mobile }}</span>
+          </div>
+          <input
+            v-model="managerOtp"
+            type="text"
+            class="form-control"
+            placeholder=" Manager OTP"
+          />
+        </div>
+
+        <!-- Audit Manager -->
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Audit Manager:</label>
+          <div class="d-flex justify-content-between small text-muted mb-1">
+            <span>{{ auditManager.name }}</span>
+            <span>{{ auditManager.mobile }}</span>
+          </div>
+          <input
+            v-model="auditManagerOtp"
+            type="text"
+            class="form-control"
+            placeholder="Audit Manager OTP"
+          />
+        </div>
+
+        
+          <button @click="verifyBothOtps" class="btn btn-primary">
+            Verify & Create
+          </button>
+        
+
+        <div v-if="otpError" class="alert alert-danger mt-3 mb-0">
+          {{ otpError }}
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.form-control {
+  width: 200px !important;
+}
+</style>

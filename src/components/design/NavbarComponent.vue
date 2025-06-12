@@ -1,8 +1,7 @@
 <script setup>
 import { useAuthStore } from '@/store/authStore';
-import { ref, onMounted } from 'vue';
+import { ref, watch } from 'vue';
 import login_code from '@/composables/auth.js';
-
 
 const { logoutUser, returnUser } = login_code();
 const authStore = useAuthStore();
@@ -10,30 +9,35 @@ const authStore = useAuthStore();
 const profile_pic = ref('');
 const login_type = ref('');
 
-onMounted(async () => {
-  let user = await returnUser();
- // console.log(authStore.user_type);
-  if(authStore.user_type){
-  profile_pic.value = user.avatar;
+// ✅ Safely watch store readiness
+watch(
+  () => authStore.user_type,
+  async (userType) => {
+    if (!userType || !authStore.token) return;
 
-  if (authStore.user_type === 'partner') {
-    login_type.value = "Partner";
-  }
-  if (authStore.user_type === 'staff') {
-    login_type.value = "Staff";
-  }
+    try {
+      const user = await returnUser();
 
-}
-else{
-  logoutUser();
-  
-}
-});
+      profile_pic.value = user.avatar;
+
+      if (userType === 'partner') {
+        login_type.value = "Partner";
+      } else if (userType === 'staff') {
+        login_type.value = "Staff";
+      }
+    } catch (error) {
+      console.warn('Error fetching user info:', error.message);
+      await logoutUser();
+    }
+  },
+  { immediate: true }
+);
 
 const logout = () => {
   logoutUser();
 };
 </script>
+
 
 <template>
   <nav class="navbar navbar-expand-lg">

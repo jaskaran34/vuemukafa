@@ -1,8 +1,7 @@
 
-import axios from 'axios';
+import securedApi from '@/utils/securedApi';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/store/authStore';
-import QRCode from 'qrcode'
 
 export default function login_code(){
 
@@ -13,7 +12,7 @@ export default function login_code(){
     const getsuperadminstaff= async()=>{
       try{
       let url =`${authStore.baseURL}/partner/super/staff`;
-      let res = await axios.get(url,{
+      let res = await securedApi.get(url,{
         headers: {
           Authorization: `Bearer ${authStore.token}`
         }
@@ -57,7 +56,7 @@ export default function login_code(){
 
       //console.log(obj);
       console.log(url);
-      let res = await axios.post(url,obj,{
+      let res = await securedApi.post(url,obj,{
         headers: {
           Authorization: `Bearer ${authStore.token}`
         }
@@ -110,7 +109,7 @@ export default function login_code(){
         integration_id:setstaffid
     }
    
-    let res = await axios.post(url,obj,{
+    let res = await securedApi.post(url,obj,{
       headers: {
         Authorization: `Bearer ${authStore.token}`
       }
@@ -145,7 +144,7 @@ export default function login_code(){
     const findmember = async (memberuid) => {
       try {
         let url = `${authStore.baseURL}/${authStore.user_type}/member/${memberuid}`;
-        let res = await axios.get(url, {
+        let res = await securedApi.get(url, {
           headers: {
             Authorization: `Bearer ${authStore.token}`
           }
@@ -165,7 +164,7 @@ export default function login_code(){
     const member_tran_history = async (memberuid) => {
       try {
         let url = `${authStore.baseURL}/${authStore.user_type}/transaction/member/${memberuid}`;
-        let res = await axios.get(url, {
+        let res = await securedApi.get(url, {
           headers: {
             Authorization: `Bearer ${authStore.token}`
           }
@@ -187,7 +186,7 @@ export default function login_code(){
       try {
         let url = `${authStore.baseURL}/${authStore.user_type}/verify_otp/${message_id}/${mukafa_no}/${request_type}/${otp}`;
       
-        let res = await axios.get(url, {
+        let res = await securedApi.get(url, {
           headers: {
             Authorization: `Bearer ${authStore.token}`
           }
@@ -209,7 +208,7 @@ export default function login_code(){
     
       try {
         let url = `${authStore.baseURL}/${authStore.user_type}/otp/${message_id}/${mukafa_no}/${request_type}`;
-        let res = await axios.get(url, {
+        let res = await securedApi.get(url, {
           headers: {
             Authorization: `Bearer ${authStore.token}`
           }
@@ -238,7 +237,7 @@ const all_members= async(pageurl = null,params)=>{
   //let url =`${authStore.baseURL}/partner/member/get/all`;
   //console.log(url);
 
-  let res = await axios.get(url,{
+  let res = await securedApi.get(url,{
     headers: {
       Authorization: `Bearer ${authStore.token}`
     }
@@ -255,7 +254,7 @@ const all_members= async(pageurl = null,params)=>{
     const getstaff = async()=>{
       let url =`${authStore.baseURL}/partner/staff`;
 
-        let res = await axios.get(url,{
+        let res = await securedApi.get(url,{
             headers: {
               Authorization: `Bearer ${authStore.token}`
             }
@@ -288,7 +287,7 @@ if(getstaffid!="Error"){
 }
       let url =`${authStore.baseURL}/partner/register/staff`;
 
-        let res = await axios.post(url,obj,{
+        let res = await securedApi.post(url,obj,{
             headers: {
               Authorization: `Bearer ${authStore.token}`
             }
@@ -321,7 +320,7 @@ if(getstaffid!="Error"){
 
       let url =`${authStore.baseURL}/${authStore.user_type}`;
 
-        let res = await axios.put(url,obj,{
+        let res = await securedApi.put(url,obj,{
             headers: {
               Authorization: `Bearer ${authStore.token}`
             }
@@ -349,7 +348,7 @@ if(getstaffid!="Error"){
       //console.log(authStore.token);
       
       try {
-      let res = await axios.post(url,{},{
+      let res = await securedApi.post(url,{},{
         headers: {
           Authorization: `Bearer ${authStore.token}`
         }
@@ -385,7 +384,7 @@ if(getstaffid!="Error"){
       try {
         const url = `${authStore.baseURL}/partner/orders/${id}`;
         
-        const res = await axios.delete(url, {
+        const res = await securedApi.delete(url, {
           data: data,
           headers: {
             Authorization: `Bearer ${authStore.token}`,
@@ -414,7 +413,7 @@ if(getstaffid!="Error"){
       try {
         const url = `${authStore.baseURL}/partner/transactions/${id}`;
         
-        const res = await axios.delete(url, {
+        const res = await securedApi.delete(url, {
           data: data,
           headers: {
             Authorization: `Bearer ${authStore.token}`,
@@ -449,7 +448,7 @@ if(getstaffid!="Error"){
         }
         const url = pageurl ||`${baseUrl}?${params.toString()}`;
        // console.log(url);
-        let res = await axios.get(url, {
+        let res = await securedApi.get(url, {
           headers: {
             Authorization: `Bearer ${authStore.token}`
           }
@@ -479,7 +478,7 @@ if(getstaffid!="Error"){
         }
         const url = pageurl ||`${baseUrl}?${params.toString()}`;
        // console.log(url);
-        let res = await axios.get(url, {
+        let res = await securedApi.get(url, {
           headers: {
             Authorization: `Bearer ${authStore.token}`
           }
@@ -524,7 +523,7 @@ if(getstaffid!="Error"){
               }
 
      
-      let res = await axios.post(url,obj,{
+      let res = await securedApi.post(url,obj,{
         headers: {
           Authorization: `Bearer ${authStore.token}`
         }
@@ -546,7 +545,7 @@ if(getstaffid!="Error"){
   try {
     const url = `${authStore.baseURL}/${authStore.user_type}/update_password`;
 
-    const res = await axios.post(url, form, {
+    const res = await securedApi.post(url, form, {
       headers: {
         Authorization: `Bearer ${authStore.token}`
       }
@@ -578,7 +577,7 @@ if(getstaffid!="Error"){
           };
           let url=`${authStore.baseURL}/partner/send-email`;
   
-          let response = await axios.post(url,emailData,{
+          let response = await securedApi.post(url,emailData,{
             headers: {
               Authorization: `Bearer ${authStore.token}`
             }
@@ -594,7 +593,7 @@ if(getstaffid!="Error"){
     const getUser= async (token) =>{
         let url =`${authStore.baseURL}/${authStore.user_type}`;
 
-        let res = await axios.get(url,{
+        let res = await securedApi.get(url,{
             headers: {
               Authorization: `Bearer ${token}`
             }
@@ -614,7 +613,7 @@ if(getstaffid!="Error"){
       let   url =`${authStore.baseURL}/${authStore.user_type}/member_status_update`;
 
       try {
-        let res = await axios.post(url,{mukafa_no,active},{
+        let res = await securedApi.post(url,{mukafa_no,active},{
           headers: {
             Authorization: `Bearer ${authStore.token}`
           }
@@ -634,7 +633,7 @@ console.log(res.data);
      // console.log(tran);
      let   url =`${authStore.baseURL}/partner/cancel_completed_transaction`;
       try {
-        let res = await axios.post(url,tran,{
+        let res = await securedApi.post(url,tran,{
           headers: {
             Authorization: `Bearer ${authStore.token}`
           }
@@ -655,7 +654,7 @@ console.log(res.data);
     const findtransaction= async (tranid) => {
 
       let url =`${authStore.baseURL}/partner/findtransaction/${tranid}`;
-      let res = await axios.get(url,{
+      let res = await securedApi.get(url,{
         headers: {
           Authorization: `Bearer ${authStore.token}`
         }
@@ -667,7 +666,7 @@ console.log(res.data);
       let url =`${authStore.baseURL}/${authStore.user_type}/findmember/${phone}/${phone_prefix}`;
 
       
-      let res = await axios.get(url,{
+      let res = await securedApi.get(url,{
           headers: {
             Authorization: `Bearer ${authStore.token}`
           }
@@ -699,13 +698,13 @@ console.log(res.data);
 
     const url = `${authStore.baseURL}/${authStore.user_type}/generate-key`;
 
-    const res = await axios.post(url, obj, {
+    const res = await securedApi.post(url, obj, {
       headers: {
         Authorization: `Bearer ${authStore.token}`
       }
     });
 
-     console.log(res.data);
+     //console.log(res.data);
     if (res.status === 201) {
       return res.data;
     } else {
@@ -724,7 +723,7 @@ console.log(res.data);
       try {
     const url = `${authStore.baseURL}/${authStore.user_type}/generate-key`
 
-    const res = await axios.get(url, {
+    const res = await securedApi.get(url, {
       headers: {
         Authorization: `Bearer ${authStore.token}`
       }
@@ -749,7 +748,7 @@ console.log(res.data);
       let url =`${authStore.baseURL}/${authStore.user_type}/dashboard/info`;
 
       
-      let res = await axios.get(url,{
+      let res = await securedApi.get(url,{
           headers: {
             Authorization: `Bearer ${authStore.token}`
           }
@@ -781,12 +780,13 @@ console.log(res.data);
         }
         //console.log();
         try {
-        let res = await axios.post(url,param);
+        let res = await securedApi.post(url,param);
         if(res.status==200){
           let token=res.data.token;
           localStorage.setItem('token',token);
           authStore.token=token;
           authStore.user_type=login_type;
+          authStore.isBootstrapped = true;
          
           await router.push({name: 'Dashboard'});
          
@@ -801,241 +801,6 @@ console.log(res.data);
           }
 
     }
-   
-    const downloadQRCode = async(member, partner_name) => {
-      const dataToEncode = JSON.stringify(member)
-  
-      // Config
-      const fontFamily = 'Arial'
-      const headerFontSize = 24
-      const scanFontSize = 16
-      const partnerFontSize = 18
-      const verticalPadding = 20
-      const spacingBetweenSections = 12
-  
-      const bgColor = '#fdecee'
-      const brandColor = '#c52c50'
-      const textColor = '#222'
-  
-      const text1 = 'Mukafa'
-      const text2 = ' Loyalty Program'
-      const scanText = 'Scan to verify customer.'
-      const partnerText = `Partner: ${partner_name}`
-  
-      QRCode.toDataURL(dataToEncode, { errorCorrectionLevel: 'H', width: 300 }, (err, qrUrl) => {
-        if (err) {
-          console.error(err)
-          return
-        }
-  
-        const canvas = document.createElement('canvas')
-        const ctx = canvas.getContext('2d')
-        const qrImage = new Image()
-  
-        qrImage.onload = () => {
-          const qrWidth = qrImage.width
-          const qrHeight = qrImage.height
-  
-          // Measure header text width
-          ctx.font = `bold ${headerFontSize}px ${fontFamily}`
-          const text1Width = ctx.measureText(text1).width
-          ctx.font = `${headerFontSize}px ${fontFamily}`
-          const text2Width = ctx.measureText(text2).width
-          const headerTextWidth = text1Width + text2Width
-  
-          // Measure footer text widths
-          ctx.font = `${scanFontSize}px ${fontFamily}`
-          const scanWidth = ctx.measureText(scanText).width
-          ctx.font = `bold ${partnerFontSize}px ${fontFamily}`
-          const partnerWidth = ctx.measureText(partnerText).width
-  
-          const contentWidth = Math.max(qrWidth, headerTextWidth, scanWidth, partnerWidth)
-          const canvasWidth = contentWidth + 2 * verticalPadding
-  
-          const headerHeight = headerFontSize
-          const scanHeight = scanFontSize
-          const partnerHeight = partnerFontSize
-  
-          const canvasHeight =
-            verticalPadding + // top padding
-            headerHeight +
-            spacingBetweenSections +
-            qrHeight +
-            spacingBetweenSections +
-            scanHeight +
-            spacingBetweenSections +
-            partnerHeight +
-            verticalPadding // bottom padding
-  
-          // Set canvas
-          canvas.width = canvasWidth
-          canvas.height = canvasHeight
-  
-          // Fill background
-          ctx.fillStyle = bgColor
-          ctx.fillRect(0, 0, canvas.width, canvas.height)
-  
-          let y = verticalPadding
-  
-          // Draw header
-          const headerX = (canvas.width - headerTextWidth) / 2
-          ctx.font = `bold ${headerFontSize}px ${fontFamily}`
-          ctx.fillStyle = brandColor
-          ctx.textBaseline = 'top'
-          ctx.fillText(text1, headerX, y)
-          ctx.font = `${headerFontSize}px ${fontFamily}`
-          ctx.fillText(text2, headerX + text1Width, y)
-  
-          y += headerHeight + spacingBetweenSections
-  
-          // Draw QR
-          const qrX = (canvas.width - qrWidth) / 2
-          ctx.drawImage(qrImage, qrX, y)
-          y += qrHeight + spacingBetweenSections
-  
-          // Draw scan line (muted black)
-          ctx.font = `${scanFontSize}px ${fontFamily}`
-          ctx.fillStyle = textColor
-          ctx.textAlign = 'center'
-          ctx.fillText(scanText, canvas.width / 2, y)
-          y += scanFontSize + spacingBetweenSections
-  
-          // Draw partner line (bold)
-          ctx.font = `bold ${partnerFontSize}px ${fontFamily}`
-          ctx.fillStyle = brandColor
-          ctx.fillText(partnerText, canvas.width / 2, y)
-  
-          // Download
-          const finalUrl = canvas.toDataURL('image/png')
-          const link = document.createElement('a')
-          link.href = finalUrl
-          link.download = `qr-${member.id}.png`
-          document.body.appendChild(link)
-          link.click()
-          document.body.removeChild(link)
-        }
-  
-        qrImage.src = qrUrl
-      })
-    }
-
-
-    function generateQRCodeDataUrl(member, partner_name='Jumbosouq') {
-      const dataToEncode = JSON.stringify(member)
-    
-      // Config
-      const fontFamily = 'Arial'
-      const headerFontSize = 24
-      const scanFontSize = 16
-      const partnerFontSize = 18
-      const verticalPadding = 20
-      const spacingBetweenSections = 12
-    
-      const bgColor = '#fdecee'
-      const brandColor = '#c52c50'
-      const textColor = '#222'
-    
-      const text1 = 'Mukafa'
-      const text2 = ' Loyalty Program'
-      const scanText = 'Scan to verify customer.'
-      const partnerText = `Partner: ${partner_name}`
-    
-      return new Promise((resolve, reject) => {
-        QRCode.toDataURL(dataToEncode, { errorCorrectionLevel: 'H', width: 300 }, (err, qrUrl) => {
-          if (err) {
-            reject(err)
-            return
-          }
-    
-          const canvas = document.createElement('canvas')
-          const ctx = canvas.getContext('2d')
-          const qrImage = new Image()
-    
-          qrImage.onload = () => {
-            const qrWidth = qrImage.width
-            const qrHeight = qrImage.height
-    
-            // Measure header text width
-            ctx.font = `bold ${headerFontSize}px ${fontFamily}`
-            const text1Width = ctx.measureText(text1).width
-            ctx.font = `${headerFontSize}px ${fontFamily}`
-            const text2Width = ctx.measureText(text2).width
-            const headerTextWidth = text1Width + text2Width
-    
-            // Measure footer text widths
-            ctx.font = `${scanFontSize}px ${fontFamily}`
-            const scanWidth = ctx.measureText(scanText).width
-            ctx.font = `bold ${partnerFontSize}px ${fontFamily}`
-            const partnerWidth = ctx.measureText(partnerText).width
-    
-            const contentWidth = Math.max(qrWidth, headerTextWidth, scanWidth, partnerWidth)
-            const canvasWidth = contentWidth + 2 * verticalPadding
-    
-            const headerHeight = headerFontSize
-            const scanHeight = scanFontSize
-            const partnerHeight = partnerFontSize
-    
-            const canvasHeight =
-              verticalPadding + // top padding
-              headerHeight +
-              spacingBetweenSections +
-              qrHeight +
-              spacingBetweenSections +
-              scanHeight +
-              spacingBetweenSections +
-              partnerHeight +
-              verticalPadding // bottom padding
-    
-            // Set canvas
-            canvas.width = canvasWidth
-            canvas.height = canvasHeight
-    
-            // Fill background
-            ctx.fillStyle = bgColor
-            ctx.fillRect(0, 0, canvas.width, canvas.height)
-    
-            let y = verticalPadding
-    
-            // Draw header
-            const headerX = (canvas.width - headerTextWidth) / 2
-            ctx.font = `bold ${headerFontSize}px ${fontFamily}`
-            ctx.fillStyle = brandColor
-            ctx.textBaseline = 'top'
-            ctx.fillText(text1, headerX, y)
-            ctx.font = `${headerFontSize}px ${fontFamily}`
-            ctx.fillText(text2, headerX + text1Width, y)
-    
-            y += headerHeight + spacingBetweenSections
-    
-            // Draw QR
-            const qrX = (canvas.width - qrWidth) / 2
-            ctx.drawImage(qrImage, qrX, y)
-            y += qrHeight + spacingBetweenSections
-    
-            // Draw scan line (muted black)
-            ctx.font = `${scanFontSize}px ${fontFamily}`
-            ctx.fillStyle = textColor
-            ctx.textAlign = 'center'
-            ctx.fillText(scanText, canvas.width / 2, y)
-            y += scanFontSize + spacingBetweenSections
-    
-            // Draw partner line (bold)
-            ctx.font = `bold ${partnerFontSize}px ${fontFamily}`
-            ctx.fillStyle = brandColor
-            ctx.fillText(partnerText, canvas.width / 2, y)
-    
-            // Convert the canvas to a base64 data URL
-            const finalUrl = canvas.toDataURL('image/png')
-    
-            // Resolve the promise with the base64 data URL
-            resolve(finalUrl)
-          }
-    
-          qrImage.src = qrUrl
-        })
-      })
-    }
-
     
     return {
         login,
@@ -1064,8 +829,6 @@ console.log(res.data);
         cancel_completed_transaction,
         member_status_update,
         cancel_order,
-        downloadQRCode,
-        generateQRCodeDataUrl,
         sendEmailWithQRCode,
         getapikey,
         generateApiKey,

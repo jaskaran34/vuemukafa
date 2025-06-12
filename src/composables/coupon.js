@@ -8,7 +8,24 @@ export default function coupon_logic(){
     //const router = useRouter();
     const authStore = useAuthStore();
 
+   const create_coupons = async(data) => {
+    let   url =`${authStore.baseURL}/${authStore.user_type}/coupons`;
 
+    try {
+    let res = await axios.post(url,data,{
+          headers: {
+            Authorization: `Bearer ${authStore.token}`
+          }
+        });
+
+        return res.data
+
+  } catch (error) {
+    console.error(error)
+  
+  }
+   
+}
     const coupon_verifiers = async (data) => {
 
         const payload= {
@@ -34,6 +51,7 @@ export default function coupon_logic(){
             console.error("Login error:", error);
       }
     }
+
     
 
     const getVerifiersDetails= async () => {
@@ -50,6 +68,7 @@ export default function coupon_logic(){
 
     return {
         coupon_verifiers,
-        getVerifiersDetails
+        getVerifiersDetails,
+        create_coupons
       };
 }

@@ -1,8 +1,10 @@
 <script setup>
 import { ref,onMounted, computed,watch } from 'vue';
 import login_code from '@/composables/auth.js';
-const { register_member,all_members,sendotp,verify_otp_backend,member_status_update,downloadQRCode } = login_code();
+const { register_member,all_members,sendotp,verify_otp_backend,member_status_update } = login_code();
 import { v4 as uuidv4 } from 'uuid';
+const isDisabled = ref(false);
+const otpbtn = ref(true);
 
 import { useRoute, useRouter } from 'vue-router';
 
@@ -28,9 +30,11 @@ const recordsPerPage = ref(10);
 
 const mobile = ref("");
 const mukafa_no = ref("");
+const user_email = ref("");
 
 
-watch([mobile, mukafa_no], () => {
+
+watch([mobile, mukafa_no,user_email], () => {
   //alert(search_id);
 clearTimeout(timeout);
   timeout = setTimeout(() => {
@@ -49,6 +53,7 @@ const fetchTransactions = async (pageurl = null) => {
   const params = new URLSearchParams({
     page: pagination.value.current_page,
     mukafa_no:mukafa_no.value,
+    email:user_email.value,
     mobile:mobile.value,
     per_page: recordsPerPage.value,
   });
@@ -92,10 +97,6 @@ const reloadRoute = async() => {
   };
 
 
-  function downloadQRCode_scanner(member, partner_name) {
-
-     downloadQRCode(member, partner_name);
-}
 
 const form = ref({
   member_name: '',
@@ -123,7 +124,9 @@ const errors=ref({
 
 const verify_otp = async () => {
 
-  errors.value.name='';
+    otpbtn.value=true;
+    
+    errors.value.name='';
     errors.value.email='';
     errors.value.phone='';
     errors.value.dob='';
@@ -147,11 +150,19 @@ let otp_conf=await verify_otp_backend(document.getElementById('otp_message_id').
   }
   else{
     errors.value.otp='Invalid Otp';
+    otpbtn.value=false;
   }
 
 }
 catch(error){
-  errors.value.otp='Invalid Otp';
+  if (!error.response) {
+    errors.value.otp = 'Invalid Otp';
+    otpbtn.value=false;
+    return;
+}
+  errors.value.otp = error?.response?.data?.message || 'Invalid OTP';
+  console.log(error.response.data.message);
+  otpbtn.value=false;
 }
   
   
@@ -159,8 +170,8 @@ catch(error){
 
 
 const addmember = async () => {
-
-
+  
+    isDisabled.value=true;
     errors.value.name='';
     errors.value.email='';
     errors.value.phone='';
@@ -188,6 +199,7 @@ const addmember = async () => {
   
     if (!mobileRegex.test(form.value.member_phone)) { 
             errors.value.phone = 'Invalid mobile number. ';
+            isDisabled.value=false;
             return;
           }    
 
@@ -197,18 +209,26 @@ const addmember = async () => {
     || /<script.*?>.*<\/script>/.test(form.value.member_name)) 
     {
         errors.value.name = 'Invalid name.'; 
+        isDisabled.value=false;
         return;
-         }
+    }
 
-         if (form.value.member_email && !emailRegex.test(form.value.member_email)) {
-            errors.value.email = 'Invalid email address';
-            return;
-       }
+    if (!form.value.member_email) {
+    errors.value.email = 'Email is required';
+    isDisabled.value=false;
+                   return;
+        }
 
-    
+    if (!emailRegex.test(form.value.member_email)) {
+      errors.value.email = 'Invalid email address';
+      isDisabled.value=false;
+      return;
+    }     
+
 
     if (!form.value.member_dob) {
     errors.value.dob = 'Date of birth cannot be empty.';
+    isDisabled.value=false;
     return;
   }
 
@@ -217,17 +237,16 @@ const addmember = async () => {
 
   if (birthDate > today) {
     errors.value.dob = 'Date of birth cannot be in the future.';
+    isDisabled.value=false;
     return;
   }    
 
-  let otp_message_id=uuidv4();
-    document.getElementById('otp_message_id').value=otp_message_id;
-   
-        await sendotp(otp_message_id,form.value.member_countryCode+'-'+form.value.member_phone,'register_customer');
-    
-    otp.value = true;
-
+  let otp_message_id=uuidv4();  
+  document.getElementById('otp_message_id').value=otp_message_id;
+  await sendotp(otp_message_id,form.value.member_countryCode+'-'+form.value.member_phone,'register_customer');
+  otp.value = true;
   otp.value=true;
+  otpbtn.value=false;
   
 };
 const onStatusChange = async(mukafa_no,active)=>{
@@ -338,7 +357,7 @@ const onStatusChange = async(mukafa_no,active)=>{
 
       
 
-      <button type="submit" class="btn btn-primary">Add</button>
+      <button type="submit" :disabled="isDisabled"  class="btn btn-primary">Add</button>
     </form>
     <div v-if="otp">
       <div class="mb-3">
@@ -349,8 +368,8 @@ const onStatusChange = async(mukafa_no,active)=>{
           class="form-control"
         />
 
-        <button type="button" class="btn btn-success mt-1" @click="verify_otp">Submit</button>
-        <span v-if="isSubmitted && errors.otp" class="text-danger">{{ errors.otp }}</span>
+        <button type="button" :disabled="otpbtn"  class="btn btn-success mt-1" @click="verify_otp">Submit</button>
+      <br>  <span v-if="isSubmitted && errors.otp" class="text-danger">{{ errors.otp }}</span>
       </div>
       
     </div>
@@ -363,6 +382,7 @@ const onStatusChange = async(mukafa_no,active)=>{
           <label style="float: left;font-size: large;">Filter Results:</label>  
         <input style="float: left;margin-left: 5px;" type="text"  v-model="mobile" placeholder="By Mobile" >
         <input  style="float: left;" type="text"  v-model="mukafa_no" placeholder="By Mukafa No" >
+        <input  style="float: left;" type="text"  v-model="user_email" placeholder="By Email" >
 
       </th>
       
@@ -414,7 +434,6 @@ const onStatusChange = async(mukafa_no,active)=>{
           <th>Pending</th>
           <th>created at</th>
           <th>Status</th>
-          <th>Qr</th>
         </tr>
       </thead>
       <tbody>
@@ -444,10 +463,7 @@ const onStatusChange = async(mukafa_no,active)=>{
             <option value="N" class="text-warning">Inactive</option>
           </select>
 </td>
-<td>
-          <a href="#" @click.prevent="downloadQRCode_scanner(member.mukafa_number,member.partner_name)">Download</a>
-        </td>
-          
+    
 
         </tr>
       </tbody>

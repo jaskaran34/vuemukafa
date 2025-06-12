@@ -31,6 +31,31 @@ onMounted(async () => {
   </div>
   
       <ul class="nav flex-column">
+        
+        <li class="nav-item" v-if="partnerallowed.includes(login_mode)">
+          <a
+            class="nav-link dropdown-toggle"
+            href="#coupon"
+            data-bs-toggle="collapse"
+            aria-expanded="false"
+            aria-controls="coupon"
+          >
+            Coupon Module
+          </a>
+          <div class="collapse" id="coupon">
+            <ul class="list-unstyled ps-3">
+              <li v-if="partnerallowed.includes(login_mode)">
+                <router-link class="nav-link" 
+                 :to="{ name: 'coupon_creation' }">Prepaid Card Creation</router-link>
+              </li>
+               <li v-if="partnerallowed.includes(login_mode)">
+                <router-link class="nav-link" 
+                 :to="{ name: 'card_creation' }">Settings</router-link>
+              </li>
+            </ul>
+          </div>
+        </li>
+
         <li class="nav-item mt-4" v-if="partnerStaffAllowed.includes(login_mode)">
           <router-link class="nav-link" :to="{ name: 'Dashboard' }">Dashboard</router-link>
         </li>
@@ -133,7 +158,7 @@ onMounted(async () => {
 
               <li v-if="partnerallowed.includes(login_mode)">
                 <router-link class="nav-link" 
-                 :to="{ name: 'api_keys' }">Api Keys</router-link>
+                 :to="{ name: 'api_keys' }">Integrations</router-link>
               </li>
 
               <li v-if="partnerStaffAllowed.includes(login_mode)">
@@ -164,28 +189,6 @@ onMounted(async () => {
           </div>
         </li>
 
-
-        <li class="nav-item" v-if="partnerallowed.includes(login_mode)">
-          <a
-            class="nav-link dropdown-toggle"
-            href="#coupon"
-            data-bs-toggle="collapse"
-            aria-expanded="false"
-            aria-controls="coupon"
-          >
-            Coupon Module
-          </a>
-          <div class="collapse" id="coupon">
-            <ul class="list-unstyled ps-3">
-              <li v-if="partnerallowed.includes(login_mode)">
-                <router-link class="nav-link" 
-                 :to="{ name: 'card_creation' }">Prepaid Card Creation</router-link>
-              </li>
-
-              
-            </ul>
-          </div>
-        </li>
       </ul>
     </div>
   </template>
