@@ -39,6 +39,9 @@ import TemporaryReload from '@/components/design/TemporaryReload.vue';
 
 import cardCreation from '@/components/coupon/cardCreation.vue';
 import couponCreation from '@/components/coupon/couponCreation.vue';
+import couponIssue from '@/components/coupon/couponIssue.vue';
+
+
 import UpdatePassword from '@/components/auth/UpdatePassword.vue';
 
 const routes = [
@@ -77,8 +80,10 @@ const routes = [
   { path: '/cancel_completed', name: 'cancel_completed', component: cancelCompleted, meta: { requiresAuth: true } },
 
   
-  { path: '/coupon_creation', name: 'coupon_creation', component: couponCreation, meta: { requiresAuth: true } },
+  
   { path: '/card_creation', name: 'card_creation', component: cardCreation, meta: { requiresAuth: true } },
+  { path: '/coupon_creation', name: 'coupon_creation', component: couponCreation, meta: { requiresAuth: true } },
+  { path: '/coupon_issue', name: 'coupon_issue', component: couponIssue, meta: { requiresAuth: true } },
 
   
   { path: '/reload', name: 'reload', component: TemporaryReload },

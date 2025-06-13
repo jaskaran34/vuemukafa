@@ -11,7 +11,12 @@ const authStore = useAuthStore();
 
 // Lifecycle hooks
 onMounted(async() => {
-  if (authStore.token) { 
+  try {
+    if (!authStore.token || !authStore.user_type) {
+      router.push({ name: 'userLogin' });
+      return;
+    }
+
   
     const data=await getVerifiersDetails();
 
@@ -25,11 +30,11 @@ onMounted(async() => {
       }
     })
     
-  } else {
- 
-    router.push({name: 'userLogin'});
+   } catch (error) {
+    console.error('Error during mounted hook in coupon creation:', error.message || error);
+    await authStore.logout();
+    router.push({ name: 'userLogin' });
   }
- 
 });
 
 const managers = reactive([

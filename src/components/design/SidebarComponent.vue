@@ -48,6 +48,11 @@ onMounted(async () => {
                 <router-link class="nav-link" 
                  :to="{ name: 'coupon_creation' }">Prepaid Card Creation</router-link>
               </li>
+              <li v-if="partnerallowed.includes(login_mode)">
+                <router-link class="nav-link" 
+                 :to="{ name: 'coupon_issue' }">Prepaid Card Issue</router-link>
+              </li>
+              
                <li v-if="partnerallowed.includes(login_mode)">
                 <router-link class="nav-link" 
                  :to="{ name: 'card_creation' }">Settings</router-link>

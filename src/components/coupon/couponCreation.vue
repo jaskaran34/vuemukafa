@@ -25,20 +25,29 @@ const rows = reactive([
 ])
 
 onMounted(async () => {
-  if (authStore.token) {
-    const data = await getVerifiersDetails();
-    data.forEach(user => {
-    if (user.role === 'manager') {
-        manager.value = { name: user.full_name, mobile: user.phone };
-    } else if (user.role === 'audit_manager') {
-        auditManager.value = { name: user.full_name, mobile: user.phone };
+  try {
+    if (!authStore.token || !authStore.user_type) {
+      router.push({ name: 'userLogin' });
+      return;
     }
-});
-    
-  } else {
-    router.push({ name: 'userLogin' })
+
+    const data = await getVerifiersDetails();
+
+    data.forEach(user => {
+      if (user.role === 'manager') {
+        manager.value = { name: user.full_name, mobile: user.phone };
+      } else if (user.role === 'audit_manager') {
+        auditManager.value = { name: user.full_name, mobile: user.phone };
+      }
+    });
+ 
+  } catch (error) {
+    console.error('Error during mounted hook in coupon creation:', error.message || error);
+    await authStore.logout();
+    router.push({ name: 'userLogin' });
   }
-})
+});
+
 
 const totalQty = computed(() =>
   rows.reduce((sum, row) => sum + row.quantity, 0)

@@ -8,6 +8,10 @@ export default function coupon_logic(){
     //const router = useRouter();
     const authStore = useAuthStore();
 
+
+
+    ///post apis
+
    const create_coupons = async(data) => {
     let   url =`${authStore.baseURL}/${authStore.user_type}/coupons`;
 
@@ -52,7 +56,7 @@ export default function coupon_logic(){
       }
     }
 
-    
+ //////get apis   
 
     const getVerifiersDetails= async () => {
 
@@ -66,9 +70,24 @@ export default function coupon_logic(){
       return res.data.data
     }
 
+const fetch_coupons = async (filters = {}) => {
+  const url = `${authStore.baseURL}/${authStore.user_type}/coupons`;
+
+  const res = await axios.get(url, {
+    headers: {
+      Authorization: `Bearer ${authStore.token}`
+    },
+    params: filters  // ✅ Send filters as query params
+  });
+
+  return res;
+};
+    
+
     return {
         coupon_verifiers,
         getVerifiersDetails,
-        create_coupons
+        create_coupons,
+        fetch_coupons
       };
 }
