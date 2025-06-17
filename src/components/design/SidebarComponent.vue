@@ -5,6 +5,7 @@ import { ref,onMounted } from 'vue';
 
 const login_mode=ref('');
 const partnerallowed = ref(['partner']);
+const staffallowed = ref(['staff']);
 //const staffallowed = ref(['staff']);
 const partnerStaffAllowed = ref(['partner','staff']);
 
@@ -32,7 +33,7 @@ onMounted(async () => {
   
       <ul class="nav flex-column">
         
-        <li class="nav-item" v-if="partnerallowed.includes(login_mode)">
+        <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
           <a
             class="nav-link dropdown-toggle"
             href="#coupon"
@@ -52,11 +53,23 @@ onMounted(async () => {
                 <router-link class="nav-link" 
                  :to="{ name: 'coupon_issue' }">Prepaid Card Issue</router-link>
               </li>
+              <li v-if="partnerallowed.includes(login_mode)">
+                <router-link class="nav-link" 
+                 :to="{ name: 'export_coupons' }">Export_coupons</router-link>
+              </li>
+              
               
                <li v-if="partnerallowed.includes(login_mode)">
                 <router-link class="nav-link" 
                  :to="{ name: 'card_creation' }">Settings</router-link>
               </li>
+
+              <li v-if="staffallowed.includes(login_mode)">
+                <router-link class="nav-link" 
+                 :to="{ name: 'list_coupons' }">List Coupons</router-link>
+              </li>
+
+              
             </ul>
           </div>
         </li>

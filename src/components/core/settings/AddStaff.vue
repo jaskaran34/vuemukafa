@@ -189,7 +189,6 @@ if(form.value.stafftype==""){
         <tr>
           <th>S.no</th>
           <th>Name</th>
-          <th>UID</th>
           <th>Email</th>
           <th>Created At</th>
           <th>Type of Staff</th>
@@ -199,7 +198,6 @@ if(form.value.stafftype==""){
         <tr v-for="(staff,index) in staffData" :key="staff.id">
           <td>{{ index+1 }}</td>
           <td>{{ staff.name }}</td>
-          <td>{{ staff.unique_identifier }}</td>
           <td>{{ staff.email }}</td>
           <td>{{ staff.created_at }}</td>
           <td>{{ getStaffLabel(staff.meta)}}</td>

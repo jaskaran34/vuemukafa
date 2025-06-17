@@ -1,12 +1,17 @@
 <script setup>
 import { watch, ref, onMounted,computed } from 'vue'
 import coupon_logic from '@/composables/coupon.js'
-const { fetch_coupons } = coupon_logic()
+import login_code from '@/composables/auth.js';
+const {  getstaff} = login_code();
+const { fetch_coupons,save_issue_coupons } = coupon_logic()
+
 import { useAuthStore } from '@/store/authStore'
-import { useRouter } from 'vue-router'
+import { useRoute,useRouter } from 'vue-router'
+const route = useRoute();
 
 const router = useRouter()
 const authStore = useAuthStore()
+const selectedStaff = ref('#')
 
 onMounted(async () => {
   try {
@@ -17,6 +22,8 @@ onMounted(async () => {
 
     await fetchCoupons();
 
+    await get_staff();
+
     
   } catch (error) {
     console.error('Error during mounted hook in coupon creation:', error.message || error);
@@ -26,7 +33,7 @@ onMounted(async () => {
 });
 
 
-
+const staffData = ref([]);
 const coupons = ref([])
 const selected = ref([])
 const pagination = ref({})
@@ -41,6 +48,13 @@ const areAllVisibleSelected = computed(() => {
   return allVisibleSerials.length > 0 && allVisibleSerials.every(serial => selected.value.includes(serial))
 })
 
+async function get_staff() {
+  const staffList=await getstaff();
+
+  staffData.value = staffList; 
+  
+  
+}
 // Fetch paginated coupons
 async function fetchCoupons() {
 
@@ -67,18 +81,66 @@ function goToPage(page) {
 }
 
 
-// Select coupons between serial range
-function selectSerialRange() {
-  if (!rangeStart.value || !rangeEnd.value) return
-
-  const start = rangeStart.value
-  const end = rangeEnd.value
-  const inRange = coupons.value.filter(c =>
-    c.serial_no >= start && c.serial_no <= end
-  ).map(c => c.serial_no)
-
-  selected.value = [...new Set([...selected.value, ...inRange])]
+async function issue_coupons(){
+ 
+ if (selected.value.length === 0) {
+  alert('Select Coupons');
+  return;
 }
+  if(selectedStaff.value=='#'){
+    alert('Select Store');
+    return;
+  }
+
+  const obj={
+    'store_id':selectedStaff.value,
+    'serial_numbers':selected.value
+  }
+ 
+
+ await save_issue_coupons(obj);
+ await reloadRoute();
+
+ 
+}
+const reloadRoute = async() => {
+   const currentRoute = { name: route.name, query: route.query, params: route.params, };
+    router.push({ name: 'reload', query: { targetRoute: JSON.stringify(currentRoute) } }); 
+  };
+
+
+function selectSerialRange() {
+  if (!rangeStart.value || !rangeEnd.value) {
+    alert("Please enter both start and end serial numbers.");
+    return;
+  }
+
+  selected.value = [];
+
+  const allVisibleSerials = coupons.value.map(c => c.serial_no);
+  const start = rangeStart.value.trim();
+  const end = rangeEnd.value.trim();
+
+  // Validate presence in current coupon list
+  if (!allVisibleSerials.includes(start) || !allVisibleSerials.includes(end)) {
+    alert("One or both of the entered serial numbers are not visible in the current table.");
+    return;
+  }
+
+  // Ensure start is less than end based on position in the list
+  const startIndex = allVisibleSerials.indexOf(start);
+  const endIndex = allVisibleSerials.indexOf(end);
+
+  if (startIndex > endIndex) {
+    alert("Start serial number should come before End serial number.");
+    return;
+  }
+
+  // Get range of serials
+  const inRange = allVisibleSerials.slice(startIndex, endIndex + 1);
+  selected.value = [...new Set([...selected.value, ...inRange])];
+}
+
 
 // Re-fetch on perPage change
 watch(perPage, fetchCoupons)
@@ -110,10 +172,19 @@ function toggleSelectAllVisible() {
                 {{ areAllVisibleSelected ? 'Unselect All' : 'Select All' }}
       </button>
 
-      <button  class="btn btn-primary" style="float: right;">
+      <div style="float: right;">
+        <select v-model="selectedStaff">
+  <option value="#" selected>Select Store</option>
+          <option v-for="(staff, index) in staffData" :key="index" :value="staff.id">
+    {{ staff.name }}---{{ staff.email }}
+  </option>
+</select>
+<button  class="btn btn-primary"  @click="issue_coupons">
                 Issue coupons
       </button>
 
+      </div>
+      
       
     </div>
 

@@ -56,6 +56,30 @@ export default function coupon_logic(){
       }
     }
 
+    const save_issue_coupons = async (data) => {
+
+       
+      let   url =`${authStore.baseURL}/${authStore.user_type}/coupons_issue`;
+
+      
+      try {
+        let res = await axios.post(url,data,{
+          headers: {
+            Authorization: `Bearer ${authStore.token}`
+          }
+        });
+  
+       console.log(res.data);
+
+        
+        }
+        catch (error) {
+            console.error("Login error:", error);
+      }
+    }
+
+    
+
  //////get apis   
 
     const getVerifiersDetails= async () => {
@@ -83,11 +107,26 @@ const fetch_coupons = async (filters = {}) => {
   return res;
 };
     
+const fetch_by_batch = async (filters = {}) => {
+  const url = `${authStore.baseURL}/${authStore.user_type}/coupon-batches`;
+
+  const res = await axios.get(url, {
+    headers: {
+      Authorization: `Bearer ${authStore.token}`
+    },
+    params: filters  // ✅ Send filters as query params
+  });
+
+  return res;
+};
+    
 
     return {
         coupon_verifiers,
         getVerifiersDetails,
         create_coupons,
-        fetch_coupons
+        fetch_coupons,
+        fetch_by_batch,
+        save_issue_coupons
       };
 }
