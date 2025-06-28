@@ -144,7 +144,7 @@ const transcation_cancel=async(id)=>{
 
     let res=await cancel_order(id,data);
  
-    if(res.msg=='cancelled'){
+    if(res=='done'){
 
       alert('Redemption Transaction Reverted');
 

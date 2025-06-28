@@ -78,6 +78,7 @@ const verifyBothOtps = async() => {
   }
 
   const res = await create_coupons(payload)
+ alert('coupons created');
   console.log(res)
   // Replace this with your actual verification logic
   otpError.value = ''

@@ -42,9 +42,12 @@ import couponCreation from '@/components/coupon/couponCreation.vue';
 import couponIssue from '@/components/coupon/couponIssue.vue';
 import ExportCoupons from '@/components/coupon/ExportCoupons.vue';
 import listCoupons from '@/components/coupon/staff/listCoupons.vue';
+import redeemCoupons from '@/components/coupon/staff/redeemCoupons.vue';
+
 
 
 import UpdatePassword from '@/components/auth/UpdatePassword.vue';
+import CouponReAssign from '@/components/coupon/couponReAssign.vue';
 
 const routes = [
   { path: '/', redirect: '/login' },
@@ -87,8 +90,11 @@ const routes = [
   { path: '/coupon_creation', name: 'coupon_creation', component: couponCreation, meta: { requiresAuth: true } },
   { path: '/coupon_issue', name: 'coupon_issue', component: couponIssue, meta: { requiresAuth: true } },
   { path: '/export_coupons', name: 'export_coupons', component: ExportCoupons, meta: { requiresAuth: true } },
+   {path: '/reassign_coupons', name: 'reassign_coupons', component: CouponReAssign, meta: { requiresAuth: true } },
+
 
   { path: '/list_coupons', name: 'list_coupons', component: listCoupons, meta: { requiresAuth: true } },
+  { path: '/redeem_coupons', name: 'redeem_coupons', component: redeemCoupons, meta: { requiresAuth: true } },
 
   
   

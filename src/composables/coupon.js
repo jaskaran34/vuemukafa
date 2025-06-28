@@ -12,6 +12,67 @@ export default function coupon_logic(){
 
     ///post apis
 
+  
+
+
+
+    const all_transactions = async(data) => {
+        console.log(data);
+    let   url =`${authStore.baseURL}/${authStore.user_type}/coupon-transactions`;
+
+    try {
+    let res = await axios.post(url,data,{
+          headers: {
+            Authorization: `Bearer ${authStore.token}`
+          }
+        }); 
+       
+        return res.data.data
+
+  } catch (error) {
+    console.error(error)
+  
+  }
+   
+}
+
+    const findcoupon = async(data) => {
+    let   url =`${authStore.baseURL}/${authStore.user_type}/find-coupon`;
+
+    try {
+    let res = await axios.post(url,data,{
+          headers: {
+            Authorization: `Bearer ${authStore.token}`
+          }
+        });
+
+        return res.data
+
+  } catch (error) {
+    console.error(error)
+  
+  }
+   
+}
+
+const redeem_coupon = async(data) => {
+    let   url =`${authStore.baseURL}/${authStore.user_type}/redeem-coupon`;
+
+    try {
+    let res = await axios.post(url,data,{
+          headers: {
+            Authorization: `Bearer ${authStore.token}`
+          }
+        });
+
+        return res.data
+
+  } catch (error) {
+    console.error(error)
+  
+  }
+   
+}
    const create_coupons = async(data) => {
     let   url =`${authStore.baseURL}/${authStore.user_type}/coupons`;
 
@@ -42,6 +103,28 @@ export default function coupon_logic(){
       
       try {
         let res = await axios.post(url,payload,{
+          headers: {
+            Authorization: `Bearer ${authStore.token}`
+          }
+        });
+  
+       console.log(res.data);
+
+        
+        }
+        catch (error) {
+            console.error("Login error:", error);
+      }
+    }
+
+    const assign_coupons = async (data) => {
+
+        console.log(data);
+      let   url =`${authStore.baseURL}/${authStore.user_type}/assign-coupons`;
+
+      
+      try {
+        let res = await axios.post(url,data,{
           headers: {
             Authorization: `Bearer ${authStore.token}`
           }
@@ -127,6 +210,10 @@ const fetch_by_batch = async (filters = {}) => {
         create_coupons,
         fetch_coupons,
         fetch_by_batch,
-        save_issue_coupons
+        save_issue_coupons,
+        assign_coupons,
+        findcoupon,
+        redeem_coupon,
+        all_transactions
       };
 }

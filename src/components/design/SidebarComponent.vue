@@ -51,13 +51,16 @@ onMounted(async () => {
               </li>
               <li v-if="partnerallowed.includes(login_mode)">
                 <router-link class="nav-link" 
+                 :to="{ name: 'export_coupons' }">Export_coupons</router-link>
+              </li>
+              <li v-if="partnerallowed.includes(login_mode)">
+                <router-link class="nav-link" 
                  :to="{ name: 'coupon_issue' }">Prepaid Card Issue</router-link>
               </li>
               <li v-if="partnerallowed.includes(login_mode)">
                 <router-link class="nav-link" 
-                 :to="{ name: 'export_coupons' }">Export_coupons</router-link>
+                 :to="{ name: 'reassign_coupons' }">Reassign coupon</router-link>
               </li>
-              
               
                <li v-if="partnerallowed.includes(login_mode)">
                 <router-link class="nav-link" 
@@ -68,7 +71,12 @@ onMounted(async () => {
                 <router-link class="nav-link" 
                  :to="{ name: 'list_coupons' }">List Coupons</router-link>
               </li>
+              <li v-if="staffallowed.includes(login_mode)">
+                <router-link class="nav-link" 
+                 :to="{ name: 'redeem_coupons' }">Redeem Coupons</router-link>
+              </li>
 
+              
               
             </ul>
           </div>
@@ -174,7 +182,7 @@ onMounted(async () => {
                  :to="{ name: 'settings_addstaff' }">Add Staff</router-link>
               </li>
 
-              <li v-if="partnerallowed.includes(login_mode)">
+              <li v-if="partnerStaffAllowed.includes(login_mode)">
                 <router-link class="nav-link" 
                  :to="{ name: 'api_keys' }">Integrations</router-link>
               </li>

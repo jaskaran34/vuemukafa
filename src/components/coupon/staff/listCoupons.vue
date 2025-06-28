@@ -1,7 +1,7 @@
 <script setup>
 import { watch, ref, onMounted } from 'vue'
 import coupon_logic from '@/composables/coupon.js'
-const { fetch_coupons } = coupon_logic()
+const { fetch_coupons,assign_coupons } = coupon_logic()
 
 import { useAuthStore } from '@/store/authStore'
 import { useRoute,useRouter } from 'vue-router'
@@ -80,18 +80,29 @@ function goToPage(page) {
 
 async function issue_coupons(){
  
-    show_otp_box.value=true;
+  
  if (selected.value.length === 0) {
   alert('Select Coupons');
   return;
 }
- 
-
-
- await reloadRoute();
-
- 
+  show_otp_box.value=true;
 }
+
+async function verify_otp(){
+
+    
+  const  payload=
+      {
+        'phone':country_code.value+user_mobile.value,
+        'coupons':[...selected.value]
+        }
+ 
+        await assign_coupons(payload);
+    alert('Issued');
+
+await reloadRoute(); 
+}
+
 const reloadRoute = async() => {
    const currentRoute = { name: route.name, query: route.query, params: route.params, };
     router.push({ name: 'reload', query: { targetRoute: JSON.stringify(currentRoute) } }); 
@@ -112,7 +123,7 @@ watch(perPage, fetchCoupons)
       <div class="row gy-3 align-items-end mb-4">
         <!-- Country Code -->
         <div class="col-sm-2">
-          <label for="mobile" class="form-label fw-semibold">Mobile Code</label>
+          <label for="mobile" class="form-label fw-semibold">Country Code</label>
           <select id="mobile" class="form-select" v-model="country_code">
             <option value="+974" >+974</option>
             <option value="+91" >+91</option>
@@ -139,13 +150,12 @@ watch(perPage, fetchCoupons)
           <label class="form-label fw-semibold" style="font-size: 13px;">Enter OTP sent to Store ({{ staff_contact }})</label>
           <input type="text" class="form-control" placeholder="OTP to Store" />
         </div>
-
-        <div class="col-md-4">
+<!--        <div class="col-md-4">
           <label class="form-label fw-semibold" style="font-size: 13px;">Enter OTP sent to Customer at ({{country_code}}-{{user_mobile}})</label>
           <input type="text" class="form-control" placeholder="OTP to Customer" />
-        </div>
+        </div>-->
         <div class="col-md-1">
-            <button class="btn btn-info">Verify</button>
+            <button class="btn btn-info" @click="verify_otp">Verify</button>
         </div>
       </div>
 
