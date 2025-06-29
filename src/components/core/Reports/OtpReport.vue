@@ -28,7 +28,6 @@
                     </template>
                     <template v-else>
                     <div><strong>Phone:</strong> {{ otp.phone_prefix ?? '' }}{{ otp.phone ?? '—' }}</div>
-                    <div><strong>Email:</strong> {{ otp.email ?? '—' }}</div>
                     </template>
                 </td>
 
