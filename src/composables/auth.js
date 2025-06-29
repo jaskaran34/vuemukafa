@@ -251,6 +251,8 @@ const all_members= async(pageurl = null,params)=>{
 
 }
 
+
+
     const getstaff = async()=>{
       let url =`${authStore.baseURL}/partner/staff`;
 
@@ -651,6 +653,21 @@ console.log(res.data);
 
 
     }
+
+    
+
+        const otp_report= async () => {
+
+      let url =`${authStore.baseURL}/${authStore.user_type}/otp_report`;
+      let res = await securedApi.get(url,{
+        headers: {
+          Authorization: `Bearer ${authStore.token}`
+        }
+      });
+      return res
+    }
+
+
     const findtransaction= async (tranid) => {
 
       let url =`${authStore.baseURL}/partner/findtransaction/${tranid}`;
@@ -832,6 +849,7 @@ console.log(res.data);
         sendEmailWithQRCode,
         getapikey,
         generateApiKey,
-        update_password
+        update_password,
+        otp_report
       };
 }

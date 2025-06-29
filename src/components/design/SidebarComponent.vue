@@ -59,7 +59,7 @@ onMounted(async () => {
               </li>
               <li v-if="partnerallowed.includes(login_mode)">
                 <router-link class="nav-link" 
-                 :to="{ name: 'reassign_coupons' }">Reassign coupon</router-link>
+                 :to="{ name: 'reassign_coupons' }">Store Transfer</router-link>
               </li>
               
                <li v-if="partnerallowed.includes(login_mode)">
@@ -143,7 +143,11 @@ onMounted(async () => {
           <div class="collapse" id="reports">
             <ul class="list-unstyled ps-3">
               
-             
+             <li v-if="partnerallowed.includes(login_mode)">
+                <router-link class="nav-link" 
+               :to="{ name: 'otp_reoort' }">Otp Report</router-link>
+              </li>
+
               <li v-if="partnerStaffAllowed.includes(login_mode)">
                 <router-link class="nav-link" 
                  :to="{ name: 'report_transactions' }">Transactions</router-link>

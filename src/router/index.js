@@ -48,6 +48,7 @@ import redeemCoupons from '@/components/coupon/staff/redeemCoupons.vue';
 
 import UpdatePassword from '@/components/auth/UpdatePassword.vue';
 import CouponReAssign from '@/components/coupon/couponReAssign.vue';
+import OtpReport from '@/components/core/Reports/OtpReport.vue';
 
 const routes = [
   { path: '/', redirect: '/login' },
@@ -70,6 +71,9 @@ const routes = [
   { path: '/report_settle', name: 'report_settle', component: SettlementsReport, meta: { requiresAuth: true } },
   { path: '/report_refunds', name: 'report_refunds', component: RefundsReport, meta: { requiresAuth: true } },
   { path: '/report_cancel', name: 'report_cancel', component: CancellationReport, meta: { requiresAuth: true } },
+
+
+   { path: '/otp_report', name: 'otp_reoort', component: OtpReport, meta: { requiresAuth: true } },
 
 
   { path: '/settings_addstaff', name: 'settings_addstaff', component: AddStaff, meta: { requiresAuth: true } },
