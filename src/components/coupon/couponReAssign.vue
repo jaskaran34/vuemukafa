@@ -5,6 +5,10 @@ import { useAuthStore } from '@/store/authStore'
 import login_code from '@/composables/auth.js'
 import axios from 'axios'
 
+/*
+import coupon_logic from '@/composables/coupon.js'
+const { findcoupon } = coupon_logic()
+*/
 const { getstaff } = login_code()
 const authStore = useAuthStore()
 const router = useRouter()
@@ -24,8 +28,14 @@ async function get_staff() {
 // Fetch coupon by serial no and set current staff
 async function checkCoupon() {
   try {
-    const res = await axios.get(`/api/coupons/${serialNo.value}`)
-    currentStaffId.value = res.data.issued_to
+/*
+     const obj={
+      'code': coupon_code.value
+    }
+    const res =  await findcoupon(obj);
+  */
+ 
+    currentStaffId.value = '250827177766912';
     selectedStaff.value = '' // reset selection
     couponFound.value = true
   } catch (error) {
@@ -81,7 +91,7 @@ onMounted(async () => {
   <div class="container mt-5">
     <div class="card shadow">
       <div class="card-body">
-        <h4 class="mb-4">Reassign Coupon</h4>
+        <h4 class="mb-4">Store Coupon Transfer</h4>
 
         <div v-if="!couponFound">
           <div class="mb-3">

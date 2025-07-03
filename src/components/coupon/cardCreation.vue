@@ -1,10 +1,14 @@
 <script setup>
-import { reactive,onMounted } from 'vue';
+import { ref,reactive,onMounted } from 'vue';
 import coupon_logic from '@/composables/coupon.js';
 const { coupon_verifiers,getVerifiersDetails } = coupon_logic();
+import login_code from '@/composables/auth.js';
+const {  sendotp} = login_code();
 import { useAuthStore } from '@/store/authStore';
 import {  useRouter } from 'vue-router';
+import { v4 as uuidv4 } from 'uuid';
 const router = useRouter();
+const otp_message_id=ref('');
 
 const authStore = useAuthStore();
 
@@ -61,18 +65,19 @@ const managers = reactive([
 ])
 
 
-const sendOtp = (manager) => {
+const sendOtp = async(manager) => {
   if (!manager.phone.match(/^\d{8,10}$/)) {
     alert('Enter a valid phone number (8 to 10 digits)')
     return
   }
 
-  manager.otpSent = true
-  console.log(`OTP sent to ${manager.phone}`)
-  alert(`OTP sent to ${manager.phone}`)
+   
+    otp_message_id.value=uuidv4();
+   
+    await sendotp(otp_message_id.value,'create','create_coupons');
 
-  // Simulated OTP value (optional in real app)
-  manager.expectedOtp = '1234'
+    manager.otpSent = true
+ 
 }
 
 const verifyOtp = async (manager) => {

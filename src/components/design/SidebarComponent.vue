@@ -62,11 +62,36 @@ onMounted(async () => {
                  :to="{ name: 'reassign_coupons' }">Store Transfer</router-link>
               </li>
               
-               <li v-if="partnerallowed.includes(login_mode)">
+              
+                 <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
+                    <a
+                      class="nav-link dropdown-toggle"
+                      href="#coupon_reports"
+                      data-bs-toggle="collapse"
+                      aria-expanded="false"
+                      aria-controls="coupon"
+                    >
+                      Prepaid Card Reports
+                    </a>
+                    <div class="collapse" id="coupon_reports">
+                      <ul class="list-unstyled ps-3">
+                        <li v-if="partnerallowed.includes(login_mode)">
+                          <router-link class="nav-link" 
+                          :to="{ name: 'coupon_report' }">Prepaid Card Report</router-link>
+                        </li>
+                        
+                        
+                      </ul>
+                    </div>
+                  </li>
+
+                   <li v-if="partnerallowed.includes(login_mode)">
                 <router-link class="nav-link" 
                  :to="{ name: 'card_creation' }">Settings</router-link>
               </li>
 
+
+              <!--  -->
               <li v-if="staffallowed.includes(login_mode)">
                 <router-link class="nav-link" 
                  :to="{ name: 'list_coupons' }">List Coupons</router-link>

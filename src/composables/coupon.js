@@ -177,6 +177,31 @@ const redeem_coupon = async(data) => {
       return res.data.data
     }
 
+    const coupons_get= async(pageurl = null,params)=>{
+
+  if (pageurl && pageurl.includes('http://dev-mukafa.js.qa/api/en-us/v1')) {
+    pageurl = pageurl.replace('http://dev-mukafa.js.qa/api/en-us/v1', authStore.baseURL);
+  }
+  let baseUrl =`${authStore.baseURL}/${authStore.user_type}/coupons`;
+  const url = pageurl ||`${baseUrl}?${params.toString()}`;
+  //let url =`${authStore.baseURL}/partner/member/get/all`;
+  //console.log(url);
+
+  let res = await axios.get(url,{
+    headers: {
+      Authorization: `Bearer ${authStore.token}`
+    }
+  });
+  //console.log(res.data);
+
+  if(res.status==200){
+   // console.log(res.data);
+    return res;
+  }
+
+}
+
+
 const fetch_coupons = async (filters = {}) => {
   const url = `${authStore.baseURL}/${authStore.user_type}/coupons`;
 
@@ -184,7 +209,7 @@ const fetch_coupons = async (filters = {}) => {
     headers: {
       Authorization: `Bearer ${authStore.token}`
     },
-    params: filters  // ✅ Send filters as query params
+    params: filters 
   });
 
   return res;
@@ -214,6 +239,7 @@ const fetch_by_batch = async (filters = {}) => {
         assign_coupons,
         findcoupon,
         redeem_coupon,
-        all_transactions
+        all_transactions,
+        coupons_get
       };
 }

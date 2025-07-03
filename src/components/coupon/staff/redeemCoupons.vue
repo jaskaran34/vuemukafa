@@ -60,7 +60,7 @@ try{
     }
     const result = await findcoupon(obj);
      console.log(result);
-    if(result.is_redeemable){
+    if(result.status){
       coupon_data.value=result.data;
       phone_no.value=result.data.customer_phone
 
@@ -179,7 +179,7 @@ try{
             <td style="text-align: right;">{{ coupon_data.denomination }}</td>
             <td>{{ coupon_data.customer_phone }}</td>
             <td>{{ coupon_data.customer_issue_time }}</td>
-            <td style="text-align: right;">{{ coupon_data.balance_remaining }}</td>
+            <td style="text-align: right;">{{ coupon_data.balance }}</td>
         </tr>
     </tbody>
 </table>
@@ -204,7 +204,7 @@ try{
 
       <div class="form-row mb-3">
         <label for="Points" class="col-sm-6 col-form-label label_points" >
-          Available Points  {{ coupon_data.balance_remaining }} QAR
+          Available Points  {{ coupon_data.balance }} QAR
         </label>
     
       </div>

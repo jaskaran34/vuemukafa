@@ -1,11 +1,19 @@
 <script setup>
 import { reactive, computed, ref, onMounted } from 'vue'
 import coupon_logic from '@/composables/coupon.js'
+import login_code from '@/composables/auth.js';
+const {  sendotp,verify_otp_backend} = login_code();
 const { create_coupons, getVerifiersDetails } = coupon_logic()
 import { useAuthStore } from '@/store/authStore'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router';
+const otp_message_id=ref('');
+const otp_message_id_for_audit_manager=ref('');
+
+import { v4 as uuidv4 } from 'uuid';
 
 const router = useRouter()
+
+const route = useRoute();
 const authStore = useAuthStore()
 
 const showOtpForm = ref(false)
@@ -58,7 +66,29 @@ const totalAmount = computed(() =>
 )
 
 const submitForm = async () => {
-  showOtpForm.value = true
+
+
+   
+    otp_message_id.value=uuidv4();
+   
+    const resp=await sendotp(otp_message_id.value,'manager','create_coupons');
+    console.log(resp);
+
+    if(resp.message=='otp sent')
+    {
+      otp_message_id_for_audit_manager.value=uuidv4();
+      const audit_manager_resp=await sendotp(otp_message_id_for_audit_manager.value,'audit_manager','create_coupons');
+
+      if(audit_manager_resp.message=='otp sent')
+    {
+      showOtpForm.value = true
+    }
+    }
+    else{
+      alert('Error Sending Otp to Verifiers');
+    }
+    
+  
   
 }
 
@@ -68,7 +98,13 @@ const verifyBothOtps = async() => {
     return
   }
 
-  const payload = {
+   let otp_conf=await verify_otp_backend(otp_message_id.value,'manager','create_coupons',managerOtp.value);
+   
+   if(otp_conf=='ok'){
+   let otp_conf_audit=await verify_otp_backend(otp_message_id_for_audit_manager.value,'audit_manager','create_coupons',auditManagerOtp.value);
+if(otp_conf_audit=='ok'){
+
+   const payload = {
     coupons: rows
       .filter(row => row.quantity > 0)
       .map(row => ({
@@ -80,11 +116,23 @@ const verifyBothOtps = async() => {
   const res = await create_coupons(payload)
  alert('coupons created');
   console.log(res)
+ reloadRoute();  
+ 
   // Replace this with your actual verification logic
   otpError.value = ''
-  console.log('Manager OTP:', managerOtp.value)
-  console.log('Audit OTP:', auditManagerOtp.value)
+
 }
+      
+     
+  }
+
+
+}
+
+const reloadRoute = async() => {
+   const currentRoute = { name: route.name, query: route.query, params: route.params, };
+    router.push({ name: 'reload', query: { targetRoute: JSON.stringify(currentRoute) } }); 
+  };
 </script>
 
 <template>
