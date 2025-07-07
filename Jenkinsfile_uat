@@ -8,12 +8,12 @@ pipeline {
     environment {
         BASTION_USER = 'ubuntu'
         PRIVATE_USER = 'jsqa'
-        DEST_DIR = '/home/jsqa/mukafa-frontend'
-        PRIVATE_IP = '10.0.2.46'
+        DEST_DIR = '/home/jsqa/mukafa-frontend/dist'
+        PRIVATE_IP = '10.0.2.38'
         BASTION_IP = '51.112.38.2'
         SSH_CREDENTIALS_ID = 'jenkins-ssh'
-        ENV_FILE_CREDENTIAL_ID = 'mukafa-env-file-prod'
-        BUILD_ENV = 'prod'
+        ENV_FILE_CREDENTIAL_ID = 'mukafa-env-file-uat' 
+        BUILD_ENV = 'uat' // used for npm run build:uat
     }
 
     stages {
@@ -43,7 +43,7 @@ pipeline {
             }
         }
 
-        stage('Deploy to Private EC2') {
+        stage('Deploy to Private EC2 via SCP') {
             steps {
                 sshagent([SSH_CREDENTIALS_ID]) {
                     sh '''
