@@ -35,7 +35,7 @@ function export_to_csv() {
   );
 
   if (!batch || !batch.serials || batch.serials.length === 0) {
-    alert(`No serial numbers found for batch: ${batchNo}`);
+    window.toast.error(`No serial numbers found for batch: ${batchNo}`);
     return;
   }
 

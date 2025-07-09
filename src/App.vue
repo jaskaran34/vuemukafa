@@ -28,7 +28,15 @@
 import SidebarComponent from "@/components/design/SidebarComponent.vue";
 import NavbarComponent from "@/components/design/NavbarComponent.vue";
 import { useAuthStore } from '@/store/authStore';
-import { computed } from "vue";
+import { computed, onMounted } from "vue";
+
+import { useToast } from 'vue-toastification'
+
+const toast = useToast()
+onMounted(() => {
+  window.toast = toast
+})
+
 
 const authStore = useAuthStore();
 const isAuthenticated = computed(() => authStore.isAuthenticated);

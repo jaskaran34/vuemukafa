@@ -35,7 +35,7 @@ const user_email = ref("");
 
 
 watch([mobile, mukafa_no,user_email], () => {
-  //alert(search_id);
+
 clearTimeout(timeout);
   timeout = setTimeout(() => {
     fetchTransactions();
@@ -46,7 +46,7 @@ const fetchTransactions = async (pageurl = null) => {
 
   if(reset_page_setting.value){
     pagination.value.current_page=1;
-   // alert('changed');
+
   }
 
  // console.log(pageurl);
@@ -302,8 +302,9 @@ const onStatusChange = async(mukafa_no,active)=>{
       id="member_countryCode"
       required
     >
+    <option value="+974" selected>Qatar (+974)</option>
       <option value="+91">India (+91)</option>
-      <option value="+974" selected>Qatar (+974)</option>
+      
     </select>
     <input
       type="text"

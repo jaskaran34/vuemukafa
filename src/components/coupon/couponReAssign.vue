@@ -39,14 +39,14 @@ async function checkCoupon() {
     selectedStaff.value = '' // reset selection
     couponFound.value = true
   } catch (error) {
-    alert('Coupon not found')
+    window.toast.error('Coupon not found')
   }
 }
 
 // Submit reassignment
 async function submitReassignment() {
   if (!selectedStaff.value || selectedStaff.value === currentStaffId.value) {
-    alert('Please choose a different store to reassign.')
+    window.toast.error('Please choose a different store to reassign.')
     return
   }
 
@@ -56,10 +56,10 @@ async function submitReassignment() {
       new_store_id: selectedStaff.value
     })
 
-    alert('Coupon reassigned successfully.')
+    window.toast.success('Coupon reassigned successfully.')
     resetForm()
   } catch (err) {
-    alert('Failed to reassign coupon.')
+    window.toast.error('Failed to reassign coupon.')
   }
 }
 

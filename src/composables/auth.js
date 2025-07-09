@@ -297,7 +297,7 @@ if(getstaffid!="Error"){
 
           if(res.status==201){
           
-          alert('Staff Added');
+          window.toast.success('Staff Added');
           }
           else{
             throw new Error('Error:'+ res.status);
@@ -330,7 +330,7 @@ if(getstaffid!="Error"){
 
           if(res.status==200){
           await getUser(authStore.token);
-          alert('updated');
+          window.toast.success('updated');
           }
           //console.log(res);
     }
@@ -536,7 +536,6 @@ if(getstaffid!="Error"){
         //sendEmailWithQRCode(qrCodeData)
        // console.log(qrCodeData);
         
-        //alert('Success');
        return res.data;
       }
       
@@ -627,7 +626,7 @@ console.log(res.data);
         }
         catch (error) {
             console.error("Login error:", error);
-            alert("An error occurred. Please try again.");
+            window.toast.error("An error occurred. Please try again.");
           }
     }
     const cancel_completed_transaction = async (tran) => {
@@ -648,13 +647,46 @@ console.log(res.data);
         }
         catch (error) {
             console.error("Login error:", error);
-            alert("An error occurred. Please try again.");
+            window.toast.error("An error occurred. Please try again.");
           }
 
 
     }
 
+     const toggle_alert_settings= async (obj) => {
+
+       let url =`${authStore.baseURL}/${authStore.user_type}/alert_settings`;
+
+      try {
+        let res = await securedApi.post(url,obj,{
+          headers: {
+            Authorization: `Bearer ${authStore.token}`
+          }
+        });
+  
+
+         return res;
+
+        
+        }
+        catch (error) {
+            console.error("Login error:", error);
+            window.toast.error("An error occurred. Please try again.");
+          }
+
     
+     }
+
+    const fetch_alert_settings= async () => {
+
+      let url =`${authStore.baseURL}/${authStore.user_type}/alert_settings`;
+      let res = await securedApi.get(url,{
+        headers: {
+          Authorization: `Bearer ${authStore.token}`
+        }
+      });
+      return res
+    }
 
         const otp_report= async () => {
 
@@ -814,7 +846,7 @@ console.log(res.data);
         }
         catch (error) {
             console.error("Login error:", error);
-            alert("An error occurred. Please try again.");
+            window.toast.error("An error occurred. Please try again.");
           }
 
     }
@@ -850,6 +882,8 @@ console.log(res.data);
         getapikey,
         generateApiKey,
         update_password,
-        otp_report
+        otp_report,
+        fetch_alert_settings,
+        toggle_alert_settings
       };
 }

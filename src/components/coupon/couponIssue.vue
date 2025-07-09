@@ -84,11 +84,11 @@ function goToPage(page) {
 async function issue_coupons(){
  
  if (selected.value.length === 0) {
-  alert('Select Coupons');
+  window.toast.warning('Select Coupons');
   return;
 }
   if(selectedStaff.value=='#'){
-    alert('Select Store');
+    window.toast.warning('Select Store');
     return;
   }
 
@@ -111,7 +111,7 @@ const reloadRoute = async() => {
 
 function selectSerialRange() {
   if (!rangeStart.value || !rangeEnd.value) {
-    alert("Please enter both start and end serial numbers.");
+    window.toast.warning("Please enter both start and end serial numbers.");
     return;
   }
 
@@ -123,7 +123,7 @@ function selectSerialRange() {
 
   // Validate presence in current coupon list
   if (!allVisibleSerials.includes(start) || !allVisibleSerials.includes(end)) {
-    alert("One or both of the entered serial numbers are not visible in the current table.");
+    window.toast.warning("One or both of the entered serial numbers are not visible in the current table.");
     return;
   }
 
@@ -132,7 +132,7 @@ function selectSerialRange() {
   const endIndex = allVisibleSerials.indexOf(end);
 
   if (startIndex > endIndex) {
-    alert("Start serial number should come before End serial number.");
+    window.toast.warning("Start serial number should come before End serial number.");
     return;
   }
 

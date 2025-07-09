@@ -85,7 +85,7 @@ const submitForm = async () => {
    // }
     //}
    //// else{
-     // alert('Error Sending Otp to Verifiers');
+
    // }
     
   
@@ -114,7 +114,7 @@ const verifyBothOtps = async() => {
   }
 
   const res = await create_coupons(payload)
- alert('coupons created');
+ window.toast.success('coupons created');
   console.log(res)
  reloadRoute();  
  

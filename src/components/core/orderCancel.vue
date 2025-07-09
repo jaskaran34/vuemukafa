@@ -7,6 +7,7 @@ const mukafa_no = ref("");
 import { v4 as uuidv4 } from 'uuid';
 const authStore = useAuthStore();
 
+
 import { useRoute, useRouter } from 'vue-router';
 
 const route = useRoute();
@@ -76,7 +77,7 @@ const fetchTransactions = async (pageurl = null) => {
  
   if(reset_page_setting.value){
     pagination.value.current_page=1;
-   // alert('changed');
+   
   }
   const params = new URLSearchParams({
     page: pagination.value.current_page,
@@ -146,9 +147,8 @@ const transcation_cancel=async(id)=>{
  
     if(res=='done'){
 
-      alert('Redemption Transaction Reverted');
-
-  
+    window.toast.success('Order Reverted')
+      
      reloadRoute();  
     }
 else{       
@@ -193,7 +193,7 @@ setTimeout(() => {
   }
   catch(e)
   {
-    alert(e);
+    window.toast.error(e);
   }
 
 }
@@ -238,6 +238,8 @@ const cancel=async(order,cancel_flag,index)=>{
      
         await sendotp(otp_message_id,order,'cancel_order');
 
+        window.toast.success('otp sent to admin')
+
 
   cancelledTransactionIds.value[order] = `Transaction ${order} `;
   
@@ -264,9 +266,12 @@ let otp_conf=await verify_otp_backend(document.getElementById('otp_message_id').
   partial_cancel.value=true;
   }
   }
+  else{
+    window.toast.error('wrong otp');
+  }
 }
   catch(error){
-    alert('Invalid Otp');
+    window.toast.error('Invalid Otp');
   }
 
 }

@@ -82,7 +82,7 @@ async function issue_coupons(){
  
   
  if (selected.value.length === 0) {
-  alert('Select Coupons');
+  window.toast.warning('Select Coupons');
   return;
 }
   show_otp_box.value=true;
@@ -98,7 +98,7 @@ async function verify_otp(){
         }
  
         await assign_coupons(payload);
-    alert('Issued');
+    window.toast.success('Issued');
 
 await reloadRoute(); 
 }

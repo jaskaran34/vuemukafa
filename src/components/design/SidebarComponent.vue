@@ -131,11 +131,12 @@ onMounted(async () => {
            :to="{ name: 'redumption' }">Redemption</router-link>
         </li>
 
+        <!--
         <li class="nav-item" v-if="partnerallowed.includes(login_mode)">
           <router-link class="nav-link"
             :to="{ name: 'return' }">Cancellation / Return</router-link>
         </li>
-        
+        -->
         <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
           <router-link class="nav-link"
             :to="{ name: 'order_cancel' }">Order Cancel</router-link>
@@ -211,7 +212,13 @@ onMounted(async () => {
                  :to="{ name: 'settings_addstaff' }">Add Staff</router-link>
               </li>
 
-              <li v-if="partnerStaffAllowed.includes(login_mode)">
+              <li v-if="partnerallowed.includes(login_mode)">
+                <router-link class="nav-link" 
+                 :to="{ name: 'alertSettings' }">alertSettings</router-link>
+              </li>
+
+
+              <li v-if="partnerallowed.includes(login_mode)">
                 <router-link class="nav-link" 
                  :to="{ name: 'api_keys' }">Integrations</router-link>
               </li>
@@ -226,10 +233,6 @@ onMounted(async () => {
                  :to="{ name: 'update_password' }">Update Password</router-link>
               </li>
 
-              <li v-if="partnerallowed.includes(login_mode)">
-                <router-link class="nav-link" 
-                 :to="{ name: 'alertSettings' }">alertSettings</router-link>
-              </li>
               
               <li v-if="partnerallowed.includes(login_mode)">
                 <router-link class="nav-link" 
@@ -248,75 +251,69 @@ onMounted(async () => {
     </div>
   </template>
   
-  
-  
   <style scoped>
- 
-    
-    .heading {
-      color: #c93062;
-      background-color: #fbebec;
-      height: 60px;
-    }
-    .heading .big-text {
-      font-size: 20px;
-      font-weight: 900; /* Extra bold */
-    }
-    .heading .small-text {
-      font-size: 14px;
-      font-weight: 600; /* Semi bold */
-    }
-  /* Sidebar container styling */
-  .sidebar {
-    height: auto;
-    min-height: 100vh;
-    width: 250px;
-    background-color: #ecf0fb;
-    border-right: 1px solid #d3d8e8;
-    padding: 0;
-    display: flex;
-    flex-direction: column;
-  }
-  
-  /* Sidebar header */
-  .sidebar h4 {
-    margin: 0;
-    font-weight: bold;
-    color: #3752ad;
-    border-bottom: 1px solid #d3d8e8;
-  }
-  
-  /* Sidebar navigation links */
-  .nav-link {
-    color: #3752ad;
-    font-weight: bold;
-    padding: 10px 20px;
-    border-radius: 0;
-    display: block;
-    text-decoration: none;
-    transition: background-color 0.3s, color 0.3s;
-  }
-  
-  /* Hover state for links */
-  .nav-link:hover {
-    background-color: #3752ad;
-    color: #ffffff !important;
-    font-weight: bold;
-  }
-  
-  /* Remove spacing between sidebar and links */
-  .nav-item {
-    margin: 0;
-    padding: 0;
-  }
-  
-  .nav-item .collapse .nav-link {
-    padding-left: 40px; /* Indentation for sub-links */
-  }
-
-  .router-link-active {
-  background-color: #3752ad;
-  color: white;
+.heading {
+  color: #c93062;
+  background-color: #fbebec;
+  height: 60px;
 }
-  </style>
-  
+.heading .big-text {
+  font-size: 20px;
+  font-weight: 900;
+}
+.heading .small-text {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sidebar {
+  height: auto;
+  min-height: 100vh;
+  width: 250px;
+  background-color: #ecf0fb;
+  border-right: 1px solid #d3d8e8;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar h4 {
+  margin: 0;
+  font-weight: bold;
+  color: #3752ad;
+  border-bottom: 1px solid #d3d8e8;
+}
+
+.nav-link {
+  color: #3752ad;
+  font-weight: bold;
+  padding: 10px 20px;
+  border-radius: 0;
+  display: block;
+  text-decoration: none;
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.nav-link:hover {
+  background-color: #3752ad;
+  color: #ffffff !important;
+  font-weight: bold;
+}
+
+/* Highlight active router links */
+.nav-link.router-link-active,
+.nav-link.router-link-exact-active {
+  background-color: #3752ad;
+  color: white !important;
+  font-weight: bold;
+}
+
+.nav-item {
+  margin: 0;
+  padding: 0;
+}
+
+.nav-item .collapse .nav-link {
+  padding-left: 40px;
+}
+</style>

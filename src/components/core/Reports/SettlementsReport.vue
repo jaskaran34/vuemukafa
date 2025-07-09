@@ -46,7 +46,7 @@ watch(
 );
 
 watch([search_id, mukafa_no, search_orderid], () => {
-  //alert(search_id);
+ 
 clearTimeout(timeout);
   timeout = setTimeout(() => {
     fetchTransactions();
@@ -58,7 +58,7 @@ const fetchTransactions = async (pageurl = null) => {
  
   if(reset_page_setting.value){
     pagination.value.current_page=1;
-   // alert('changed');
+ 
   }
   
 
@@ -134,7 +134,7 @@ const printTable = (tableId) => {
   const printWindow = window.open('', '_blank', 'height=600,width=800');
 
   if (!printWindow) {
-    alert('Pop-up blocked! Please allow pop-ups for this site and try again.');
+    window.toast.warning('Pop-up blocked! Please allow pop-ups for this site and try again.');
     return;
   }
 

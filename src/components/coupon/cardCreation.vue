@@ -67,7 +67,7 @@ const managers = reactive([
 
 const sendOtp = async(manager) => {
   if (!manager.phone.match(/^\d{8,10}$/)) {
-    alert('Enter a valid phone number (8 to 10 digits)')
+    window.toast.error('Enter a valid phone number (8 to 10 digits)')
     return
   }
 
@@ -86,9 +86,9 @@ const verifyOtp = async (manager) => {
     const date = new Date().toLocaleDateString('en-CA') // Format: YYYY-MM-DD
     manager.verified = true
     manager.verifiedDate = date
-    alert('OTP verified successfully!')
+    window.toast.success('OTP verified successfully!')
   } else {
-    alert('Invalid OTP. Please try again.')
+    window.toast.error('Invalid OTP. Please try again.')
   }
 }
 </script>

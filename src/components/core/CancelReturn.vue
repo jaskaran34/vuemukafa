@@ -73,7 +73,6 @@ const fetchTransactions = async (pageurl = null) => {
  
   if(reset_page_setting.value){
     pagination.value.current_page=1;
-   // alert('changed');
   }
   const params = new URLSearchParams({
     page: pagination.value.current_page,
@@ -142,7 +141,7 @@ const transcation_cancel=async(id)=>{
  
     if(res.msg=='cancelled'){
 
-      alert('Redemption Transaction Reverted');
+      window.toast.success('Redemption Transaction Reverted');
 
   
      reloadRoute();  
@@ -189,7 +188,7 @@ setTimeout(() => {
   }
   catch(e)
   {
-    alert(e);
+    window.toast.error(e);
   }
 
 }
@@ -255,7 +254,7 @@ let otp_conf=await verify_otp_backend(document.getElementById('otp_message_id').
   }
 }
   catch(error){
-    alert('Invalid Otp');
+    window.toast.error('Invalid Otp');
   }
 
 }

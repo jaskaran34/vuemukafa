@@ -38,7 +38,6 @@ watch(
 );
 
 watch([search_id, mukafa_no, search_orderid], () => {
-  //alert(search_id);
 clearTimeout(timeout);
   timeout = setTimeout(() => {
     fetchTransactions();
@@ -61,7 +60,7 @@ const fetchTransactions = async (pageurl = null) => {
 
   if(reset_page_setting.value){
     pagination.value.current_page=1;
-   // alert('changed');
+   
   }
 
   const params = new URLSearchParams({

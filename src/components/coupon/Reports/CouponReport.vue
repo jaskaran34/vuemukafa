@@ -52,7 +52,7 @@ const fetchTransactions = async (pageurl = null) => {
  
   if(reset_page_setting.value){
     pagination.value.current_page=1;
-   // alert('changed');
+
   }
   const params = new URLSearchParams({
     page: pagination.value.current_page,
