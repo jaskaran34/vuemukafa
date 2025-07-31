@@ -5,7 +5,7 @@ import { ref,onMounted } from 'vue';
 
 const login_mode=ref('');
 const partnerallowed = ref(['partner']);
-const staffallowed = ref(['staff']);
+//const staffallowed = ref(['staff']);
 //const staffallowed = ref(['staff']);
 const partnerStaffAllowed = ref(['partner','staff']);
 
@@ -33,7 +33,7 @@ onMounted(async () => {
   
       <ul class="nav flex-column">
         
-        <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
+    <!--   <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
           <a
             class="nav-link dropdown-toggle"
             href="#coupon"
@@ -45,7 +45,7 @@ onMounted(async () => {
           </a>
           <div class="collapse" id="coupon">
             <ul class="list-unstyled ps-3">
-              <li v-if="partnerallowed.includes(login_mode)">
+             <li v-if="partnerallowed.includes(login_mode)">
                 <router-link class="nav-link" 
                  :to="{ name: 'coupon_creation' }">Prepaid Card Creation</router-link>
               </li>
@@ -61,7 +61,7 @@ onMounted(async () => {
                 <router-link class="nav-link" 
                  :to="{ name: 'reassign_coupons' }">Store Transfer</router-link>
               </li>
-              
+           
               
                  <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
                     <a
@@ -90,9 +90,9 @@ onMounted(async () => {
                  :to="{ name: 'card_creation' }">Settings</router-link>
               </li>
 
-
+   -->
               <!--  -->
-              <li v-if="staffallowed.includes(login_mode)">
+      <!--        <li v-if="staffallowed.includes(login_mode)">
                 <router-link class="nav-link" 
                  :to="{ name: 'list_coupons' }">List Coupons</router-link>
               </li>
@@ -103,9 +103,9 @@ onMounted(async () => {
 
               
               
-            </ul>
+            </ul> 
           </div>
-        </li>
+        </li>-->
 
         <li class="nav-item mt-4" v-if="partnerStaffAllowed.includes(login_mode)">
           <router-link class="nav-link" :to="{ name: 'Dashboard' }">Dashboard</router-link>
