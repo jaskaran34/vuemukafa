@@ -175,7 +175,7 @@ const order_number=document.getElementById('order_no').value;
     return false; 
     }
 
-if(value<=0){
+if(value< 0){
   errors.value.order_amt = 'Invalid Order Amount';
   return false;
 }
