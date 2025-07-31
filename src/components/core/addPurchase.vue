@@ -164,7 +164,7 @@ const order_number=document.getElementById('order_no').value;
   const regex = /^(?!0\d)(?:\d+|\d*\.\d+)$/;
   const numberRegex = /^[a-zA-Z0-9-/]+$/;
 
-  if (!regex.test(value) || parseFloat(value) <= 0)
+  if (!regex.test(value) || parseFloat(value) < 0)
    { 
     errors.value.order_amt = 'Invalid Order Amount';
     return false;
