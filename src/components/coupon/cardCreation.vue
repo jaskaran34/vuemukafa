@@ -1,14 +1,13 @@
 <script setup>
-import { ref,reactive,onMounted } from 'vue';
+import { reactive,onMounted } from 'vue';
 import coupon_logic from '@/composables/coupon.js';
 const { coupon_verifiers,getVerifiersDetails } = coupon_logic();
 import login_code from '@/composables/auth.js';
-const {  sendotp} = login_code();
+const {  sendotp,verify_otp_backend} = login_code();
 import { useAuthStore } from '@/store/authStore';
 import {  useRouter } from 'vue-router';
 import { v4 as uuidv4 } from 'uuid';
 const router = useRouter();
-const otp_message_id=ref('');
 
 const authStore = useAuthStore();
 
@@ -51,6 +50,7 @@ const managers = reactive([
     otp_received: '',
     verified: false,
     verifiedDate: '',
+    otp_message_id:''
   },
   {
     label: 'Audit Manager',
@@ -61,36 +61,61 @@ const managers = reactive([
     otp_received: '',
     verified: false,
     verifiedDate: '',
+    otp_message_id:''
   },
 ])
 
 
-const sendOtp = async(manager) => {
-  if (!manager.phone.match(/^\d{8,10}$/)) {
-    window.toast.error('Enter a valid phone number (8 to 10 digits)')
-    return
+const sendOtp = async (manager) => {
+  try {
+  
+    manager.otp_message_id = uuidv4();
+
+    const resp = await sendotp(manager.otp_message_id, manager.phone, 'coupon_verifiers');
+
+    if (resp.message === 'otp sent') {
+      manager.otpSent = true;
+      window.toast.success('OTP sent');
+    } else {
+      window.toast.error('Failed to send OTP.');
+    }
+  } catch (error) {
+    console.error('Error sending OTP:', error.message || error);
+    window.toast.error('Something went wrong while sending OTP.');
   }
-
-   
-    otp_message_id.value=uuidv4();
-   
-    await sendotp(otp_message_id.value,'create','create_coupons');
-
-    manager.otpSent = true
- 
-}
+};
 
 const verifyOtp = async (manager) => {
-  if (manager.otp_received === manager.expectedOtp) {
-    await coupon_verifiers(manager);
-    const date = new Date().toLocaleDateString('en-CA') // Format: YYYY-MM-DD
-    manager.verified = true
-    manager.verifiedDate = date
-    window.toast.success('OTP verified successfully!')
-  } else {
-    window.toast.error('Invalid OTP. Please try again.')
+  try {
+    
+    const otp_conf = await verify_otp_backend(
+      manager.otp_message_id,
+      manager.phone,
+      'coupon_verifiers',
+      manager.otp_received
+    );
+
+    if (otp_conf === 'ok') {
+      const response=await coupon_verifiers(manager);
+      if(response.data.status=='success'){
+      const date = new Date().toLocaleDateString('en-CA'); // Format: YYYY-MM-DD
+      manager.verified = true;
+      manager.verifiedDate = date;
+      window.toast.success('OTP verified successfully!');
+      }
+      else{
+        window.toast.error('Error while saving.');
+      }
+      
+    } else {
+      window.toast.error('Invalid OTP. Please try again.');
+    }
+  } catch (error) {
+    console.error('Error verifying OTP:', error.message || error);
+    window.toast.error('Something went wrong while verifying OTP.');
   }
-}
+};
+
 </script>
 <!--  -->
 <template>

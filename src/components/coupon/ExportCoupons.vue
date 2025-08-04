@@ -1,10 +1,14 @@
 <script setup>
 import { ref, onMounted } from 'vue'
+import login_code from '@/composables/auth.js';
+const {  sendotp,verify_otp_backend} = login_code();
 import coupon_logic from '@/composables/coupon.js'
 const { fetch_by_batch,getVerifiersDetails } = coupon_logic()
 import { useAuthStore } from '@/store/authStore'
 import { useRouter } from 'vue-router'
-
+import { v4 as uuidv4 } from 'uuid';
+const otp_message_id=ref('');
+const otp_message_id_for_audit_manager=ref('');
 const router = useRouter()
 const authStore = useAuthStore()
 
@@ -13,6 +17,8 @@ const all_serial_number= ref([]);
 
 const batch_No= ref('');
 
+
+
 const managerOtp = ref('')
 const auditManagerOtp = ref('')
 const otpError = ref('')
@@ -20,11 +26,41 @@ const manager = ref({ name: '', mobile: '' })
 const auditManager = ref({ name: '', mobile: '' })
 const showOtpForm = ref(false)
 
+
 const submitForm = async (val) => {
-  showOtpForm.value = true
-  batch_No.value=val
-  
-}
+  showOtpForm.value = false;
+  batch_No.value='';
+  managerOtp.value = ''
+  auditManagerOtp.value = ''
+  try {
+    otp_message_id.value = uuidv4();
+
+    const resp = await sendotp(otp_message_id.value, 'manager', 'create_coupons');
+
+    if (resp.message === 'otp sent') {
+      otp_message_id_for_audit_manager.value = uuidv4();
+
+      const audit_manager_resp = await sendotp(
+        otp_message_id_for_audit_manager.value,
+        'audit_manager',
+        'create_coupons'
+      );
+
+      if (audit_manager_resp.message === 'otp sent') {
+        showOtpForm.value = true
+        batch_No.value=val
+        window.toast.success('OTP sent to both Manager and Audit Manager');
+      } else {
+        window.toast.error('Failed to send OTP to Audit Manager');
+      }
+    } else {
+      window.toast.error('Failed to send OTP to Manager');
+    }
+  } catch (error) {
+    console.error('Error in submitForm:', error.message || error);
+    window.toast.error('Something went wrong while sending OTPs');
+  }
+};
 
 function export_to_csv() {
 
@@ -123,7 +159,37 @@ const verifyBothOtps = async() => {
     return
   }
 
+    try {
+    const otp_conf = await verify_otp_backend(
+      otp_message_id.value,
+      'manager',
+      'create_coupons',
+      managerOtp.value
+    );
+
+    if (otp_conf !== 'ok') {
+      window.toast.error('Manager OTP is invalid.');
+      return;
+    }
+
+    const otp_conf_audit = await verify_otp_backend(
+      otp_message_id_for_audit_manager.value,
+      'audit_manager',
+      'create_coupons',
+      auditManagerOtp.value
+    );
+
+    if (otp_conf_audit !== 'ok') {
+      window.toast.error('Audit Manager OTP is invalid.');
+      return;
+    }
+
   export_to_csv();
+
+   } catch (error) {
+    console.error('Error in verifyBothOtps:', error.message || error);
+    window.toast.error('Something went wrong during OTP verification.');
+  }
 }
 
 

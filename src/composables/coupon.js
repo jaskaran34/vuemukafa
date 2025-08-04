@@ -93,11 +93,13 @@ const redeem_coupon = async(data) => {
 }
     const coupon_verifiers = async (data) => {
 
+     
         const payload= {
             'phone': data.phone,
             'full_name': data.fullName,
             'role':data.role,
         }
+         
       let   url =`${authStore.baseURL}/${authStore.user_type}/coupon-verifiers`;
 
       
@@ -108,7 +110,7 @@ const redeem_coupon = async(data) => {
           }
         });
   
-       console.log(res.data);
+       return res;
 
         
         }

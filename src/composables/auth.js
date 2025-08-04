@@ -204,10 +204,10 @@ export default function login_code(){
     
     };
 
-    const sendotp = async (message_id,mukafa_no,request_type) => {
+    const sendotp = async (message_id,identity,request_type) => {
     
       try {
-        let url = `${authStore.baseURL}/${authStore.user_type}/otp/${message_id}/${mukafa_no}/${request_type}`;
+        let url = `${authStore.baseURL}/${authStore.user_type}/otp/${message_id}/${identity}/${request_type}`;
         let res = await securedApi.get(url, {
           headers: {
             Authorization: `Bearer ${authStore.token}`

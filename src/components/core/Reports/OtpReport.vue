@@ -8,8 +8,8 @@
             <th>ID</th>
             <th>OTP</th>
             <th>Request Type</th>
-            <th>Mukafa No</th>
-            <th>Sent To</th>
+            <th>Mobile No.</th>
+            <th>Email</th>
             <th>Time</th>
           </tr>
         </thead>
@@ -18,20 +18,9 @@
                 <td>{{ otp.id }}</td>
                 <td>{{ otp.otp }}</td>
                 <td>{{ otp.request_type }}</td>
-                <td>{{ otp.mukafa_no ?? '—' }}</td>
-
-                <!-- Sent To Column -->
-                <td>
-                    <template v-if="otp.request_type === 'register_customer'">
-                        <div><strong>Phone:</strong> {{ otp.remarks }}</div>
-                    
-                    </template>
-                    <template v-else>
-                    <div><strong>Phone:</strong> {{ otp.phone_prefix ?? '' }}{{ otp.phone ?? '—' }}</div>
-                    </template>
-                </td>
-
-                <td>{{ formatDate(otp.created_at) }}</td>
+                <td>{{ otp.mobile }}</td>
+                <td>{{ otp.email }}</td>
+                <td>{{ otp.time }}</td>
                 
                 </tr>
 
@@ -59,9 +48,6 @@ onMounted(async () => {
   }
 })
 
-function formatDate(dateStr) {
-  return new Date(dateStr).toLocaleString()
-}
 </script>
 
 <style scoped>
