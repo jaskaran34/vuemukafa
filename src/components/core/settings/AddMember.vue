@@ -225,7 +225,7 @@ const addmember = async () => {
       return;
     }     
 
-
+/*
     if (!form.value.member_dob) {
     errors.value.dob = 'Date of birth cannot be empty.';
     isDisabled.value=false;
@@ -240,6 +240,20 @@ const addmember = async () => {
     isDisabled.value=false;
     return;
   }    
+    */
+
+    if (form.value.member_dob) {
+  const birthDate = new Date(form.value.member_dob);
+  const today = new Date();
+
+  if (birthDate > today) {
+    errors.value.dob = 'Date of birth cannot be in the future.';
+    isDisabled.value = false;
+    return;
+  }
+} else {
+  errors.value.dob = ''; // clear error if not mandatory and empty
+}
 
   let otp_message_id=uuidv4();  
   document.getElementById('otp_message_id').value=otp_message_id;
@@ -264,11 +278,11 @@ const onStatusChange = async(mukafa_no,active)=>{
 <template>
    <input type="hidden" value="" id="otp_message_id">
   <div class="template_structure" >
-    <h5 class="mb-4">Add Member</h5>
+    <h5 class="mb-4">Add Customer</h5>
     <form @submit.prevent="addmember">
       <!-- Name Field -->
       <div class="mb-3">
-        <label for="membername" class="form-label">Name</label>
+        <label for="membername" class="form-label">Name</label> <span class="text-danger">*</span>
         <input
           type="text"
           id="member_name"
@@ -281,20 +295,22 @@ const onStatusChange = async(mukafa_no,active)=>{
 
       <!-- Email Field -->
       <div class="mb-3">
-        <label for="memberemail" class="form-label">Email</label>
-        <input
-          type="email"
-          id="member_email"
-          v-model="form.member_email"
-          class="form-control"
-          placeholder="Enter email address"
-        />
-        <span v-if="isSubmitted && errors.email" class="text-danger">{{ errors.email }}</span>
-      </div>
+  <label for="memberemail" class="form-label">
+    Email <span class="text-danger">*</span>
+  </label>
+  <input
+    type="email"
+    id="member_email"
+    v-model="form.member_email"
+    class="form-control"
+    placeholder="Enter email address"
+  />
+  <span v-if="isSubmitted && errors.email" class="text-danger">{{ errors.email }}</span>
+</div>
 
 
       <div class="mb-3">
-  <label for="memberphone" class="form-label">Phone</label>
+  <label for="memberphone" class="form-label">Phone</label> <span class="text-danger">*</span>
   <div class="inline-elements">
     <select
       v-model="form.member_countryCode"
@@ -375,7 +391,7 @@ const onStatusChange = async(mukafa_no,active)=>{
       
     </div>
     <span v-if="errors.points" class="text-danger">{{ errors.points }}</span>
-     <h5 class="mb-2 mt-4">Members List</h5>
+     <h5 class="mb-2 mt-4">Customers List</h5>
     <table class="table table-striped table-bordered" >
       <thead class="table-dark">
         <tr>

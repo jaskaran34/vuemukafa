@@ -6,6 +6,7 @@ import { useAuthStore } from '@/store/authStore';
 const mukafa_no = ref("");
 import { v4 as uuidv4 } from 'uuid';
 const authStore = useAuthStore();
+const user_type=ref('');
 
 
 import { useRoute, useRouter } from 'vue-router';
@@ -166,13 +167,6 @@ else{
  balance_after_cancel.value=res.balance;
  cancel_points.value=res.points_returned;
 
-
-
-
-
-
- 
-
 revert(id); 
 
 showcancelled.value[id] = `Transaction ${id} `;
@@ -278,6 +272,8 @@ let otp_conf=await verify_otp_backend(document.getElementById('otp_message_id').
 // Fetch initial data on component mount
 onMounted(() => {
   if (authStore.token) {
+    user_type.value=authStore.user_type;
+   
   fetchTransactions();
   }
 
@@ -314,7 +310,7 @@ const show_hide_partial= ()=>{
   <input type="hidden" value="" id="otp_message_id">
   <div class="template_structure mt-4">
    
-    <h5 class="mb-4">Cancel Orders</h5>
+    <h5 class="mb-4">Recent Orders</h5>
     <!-- Top Row with Filter Buttons and Pagination -->
     <div class="d-flex justify-content-between align-items-center mb-3">
       <!-- Filter Buttons -->
@@ -370,7 +366,7 @@ const show_hide_partial= ()=>{
           >
             Pending
           </button>
-          <button
+         <!-- <button
             class="btn btn-light me-1"
             :class="{ active: filterStatus === 'cancelled' }"
             @click="filterTransactions('cancelled')"
@@ -383,7 +379,7 @@ const show_hide_partial= ()=>{
             @click="filterTransactions('refunded')"
           >
           Refunded
-          </button>
+          </button>-->
         </div>
       </th>
       <th colspan="5" class="text-end">
@@ -424,8 +420,10 @@ const show_hide_partial= ()=>{
       <th>Order Id</th>
       <th>Mukafa No.</th>
       <th>Date</th>
+      <th>Purchase Amount</th>
       <th>Mukafa Points</th>
-      <th>Redeemed Points</th>     
+      <th>Redeemed Points</th> 
+      <th>Mukafa Benefits</th>    
       <th>Status</th>
     </tr>
   </thead>
@@ -436,10 +434,17 @@ const show_hide_partial= ()=>{
                         <td style="text-align: left;">{{ transaction.note }}</td>
                         <td style="text-align: center;">{{ transaction.member.unique_identifier }}</td>
                         <td>{{ transaction.create_date }}</td>
+                        <td>{{ transaction.purchase_amount }}</td>
                         <td style="text-align: right;">{{ transaction.points_received }}</td>
                         <td style="text-align: right;">{{ transaction.redeemed_points  }}</td>
-                       
-                        <td v-if="transaction.status=='pending' ">
+                       <td style="text-align: right;">
+                          {{ transaction.tran_id_tier_change_bonus 
+                              ? transaction.Tier_change_Bonus 
+                              : transaction.tran_id_welcome_bonus 
+                                ? transaction.Welcome_Bonus 
+                                : '' }}
+                        </td>
+                        <td v-if="transaction.status=='pending' && user_type=='partner' ">
                             <button @click="cancel(transaction.note,transaction.cancel_flag,index)" class="btn btn-danger" :id="'cancel_refund_btn_' + index">Cancel / Refund</button>
                         </td>
                         <td v-else> {{transaction.status }}</td>

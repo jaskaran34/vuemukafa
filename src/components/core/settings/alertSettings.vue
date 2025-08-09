@@ -2,11 +2,26 @@
 import { ref, onMounted } from 'vue'
 
 import login_code from '@/composables/auth.js';
-const { fetch_alert_settings,toggle_alert_settings } = login_code();
+const { fetch_alert_settings,toggle_alert_settings,component_register } = login_code();
 
 const settings = ref([])
 const loading = ref(true)
 
+
+
+const refresh = async () => {
+  try {
+    const res = await component_register();
+    if (res.data.success) {
+      window.toast?.success('Refreshed');
+    } else {
+      window.toast?.error('Error occurred during refresh');
+    }
+  } catch (err) {
+    console.error(err);
+    window.toast?.error('Failed to refresh. Please try again.');
+  }
+};
 
 
 const fetchSettings = async () => {
@@ -52,7 +67,7 @@ onMounted(() => {
 
 <template>
   <div class="container mt-4">
-    <h5 class="mb-3">🔔 Alert Settings</h5>
+    <h5 class="mb-3">🔔 Alert Settings <button @click="refresh()">🔄</button></h5>
     <div v-if="loading" class="text-center">Loading...</div>
     <table v-if="!loading" class="table table-bordered table-striped">
       <thead class="table-dark">

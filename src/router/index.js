@@ -51,6 +51,7 @@ import CouponReAssign from '@/components/coupon/couponReAssign.vue';
 import OtpReport from '@/components/core/Reports/OtpReport.vue';
 import CouponReport from '@/components/coupon/Reports/CouponReport.vue';
 
+import ReturnPeriod from '@/components/core/settings/ReturnPeriod.vue';
 const routes = [
   { path: '/', redirect: '/login' },
   { path: '/login', name: 'userLogin', component: userLogin },
@@ -103,6 +104,9 @@ const routes = [
 
   { path: '/list_coupons', name: 'list_coupons', component: listCoupons, meta: { requiresAuth: true } },
   { path: '/redeem_coupons', name: 'redeem_coupons', component: redeemCoupons, meta: { requiresAuth: true } },
+
+   { path: '/return_period', name: 'return_period', component: ReturnPeriod, meta: { requiresAuth: true } },
+  
 
   
   

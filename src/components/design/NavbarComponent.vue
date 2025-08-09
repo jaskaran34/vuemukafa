@@ -6,7 +6,7 @@ import login_code from '@/composables/auth.js';
 const { logoutUser, returnUser } = login_code();
 const authStore = useAuthStore();
 
-const profile_pic = ref('');
+const profile_pic = ref("");
 const login_type = ref('');
 
 // ✅ Safely watch store readiness
@@ -18,12 +18,14 @@ watch(
     try {
       const user = await returnUser();
 
-      profile_pic.value = user.avatar;
 
       if (userType === 'partner') {
         login_type.value = "Partner";
+        //profile_pic.value = user.avatar || '/images/default_profile_partner.png';
+        profile_pic.value =  '/images/default_profile_partner.png';
       } else if (userType === 'staff') {
         login_type.value = "Staff";
+        profile_pic.value = user.avatar || '/images/default_profile_staff.png';
       }
     } catch (error) {
       console.warn('Error fetching user info:', error.message);

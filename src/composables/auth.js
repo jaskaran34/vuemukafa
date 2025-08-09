@@ -850,6 +850,60 @@ console.log(res.data);
           }
 
     }
+
+    const getReturnPeriod = async () => {
+ 
+    const  url =`${authStore.baseURL}/${authStore.user_type}/get_return_period`;
+  try {
+     let res = await securedApi.get(url,{
+        headers: {
+          Authorization: `Bearer ${authStore.token}`
+        }
+      });
+   return res;
+  } catch (err) {
+    console.error(err);
+  } 
+};
+
+   const set_return_period= async (obj) => {
+
+       let url =`${authStore.baseURL}/${authStore.user_type}/set_return_period`;
+
+      try {
+        let res = await securedApi.post(url,obj,{
+          headers: {
+            Authorization: `Bearer ${authStore.token}`
+          }
+        });
+  
+
+         return res;
+
+        
+        }
+        catch (error) {
+            console.error("Login error:", error);
+            window.toast.error("An error occurred. Please try again.");
+          }
+
+    
+     }
+
+     const component_register = async () => {
+ 
+    const  url =`${authStore.baseURL}/${authStore.user_type}/run-artisan/run-94jhf837dnnkjdgh34/component:register`;
+  try {
+     let res = await securedApi.get(url,{
+        headers: {
+          Authorization: `Bearer ${authStore.token}`
+        }
+      });
+   return res;
+  } catch (err) {
+    console.error(err);
+  } 
+};
     
     return {
         login,
@@ -884,6 +938,9 @@ console.log(res.data);
         update_password,
         otp_report,
         fetch_alert_settings,
-        toggle_alert_settings
+        toggle_alert_settings,
+        getReturnPeriod,
+        set_return_period,
+        component_register
       };
 }

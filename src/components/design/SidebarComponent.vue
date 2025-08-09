@@ -32,8 +32,55 @@ onMounted(async () => {
   </div>
   
       <ul class="nav flex-column">
+        <li class="nav-item mt-4" v-if="partnerStaffAllowed.includes(login_mode)">
+          <router-link class="nav-link" :to="{ name: 'Dashboard' }">Dashboard</router-link>
+        </li>
+        <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)"> 
+        <router-link class="nav-link" 
+               :to="{ name: 'settings_addmember' }">Register Customer</router-link>
+              </li>
+
+              
+              <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
+          <router-link class="nav-link"
+            :to="{ name: 'addPurchase' }">Add Purchase</router-link>
+        </li>
+
+              <li class="nav-item" v-if="partnerallowed.includes(login_mode)">
+          <router-link class="nav-link"
+            :to="{ name: 'issue_points' }">Issue Points</router-link>
+        </li>
+
+        <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
+          <router-link class="nav-link"
+           :to="{ name: 'redumption' }">Redemption</router-link>
+        </li>
+
+        <!--
+        <li class="nav-item" v-if="partnerallowed.includes(login_mode)">
+          <router-link class="nav-link"
+            :to="{ name: 'return' }">Cancellation / Return</router-link>
+        </li>
+        -->
+        <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
+          <router-link class="nav-link"
+            :to="{ name: 'order_cancel' }">Orders</router-link>
+        </li>
+
+        <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
+          <router-link class="nav-link"
+            :to="{ name: 'verify_mobile' }">Find User (Mobile)</router-link>
+        </li>
+
+        <!--
         
-      <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
+        <li class="nav-item" v-if="partnerallowed.includes(login_mode)">
+          <router-link class="nav-link"
+            :to="{ name: 'cancel_completed' }">Cancel Completed Orders</router-link>
+        </li>
+        
+-->
+        <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
           <a
             class="nav-link dropdown-toggle"
             href="#coupon"
@@ -107,54 +154,6 @@ onMounted(async () => {
           </div>
         </li>
 
-        <li class="nav-item mt-4" v-if="partnerStaffAllowed.includes(login_mode)">
-          <router-link class="nav-link" :to="{ name: 'Dashboard' }">Dashboard</router-link>
-        </li>
-        <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)"> 
-        <router-link class="nav-link" 
-               :to="{ name: 'settings_addmember' }">Register Customer</router-link>
-              </li>
-
-              
-              <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
-          <router-link class="nav-link"
-            :to="{ name: 'addPurchase' }">Add Purchase</router-link>
-        </li>
-
-              <li class="nav-item" v-if="partnerallowed.includes(login_mode)">
-          <router-link class="nav-link"
-            :to="{ name: 'issue_points' }">Issue Points</router-link>
-        </li>
-
-        <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
-          <router-link class="nav-link"
-           :to="{ name: 'redumption' }">Redemption</router-link>
-        </li>
-
-        <!--
-        <li class="nav-item" v-if="partnerallowed.includes(login_mode)">
-          <router-link class="nav-link"
-            :to="{ name: 'return' }">Cancellation / Return</router-link>
-        </li>
-        -->
-        <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
-          <router-link class="nav-link"
-            :to="{ name: 'order_cancel' }">Order Cancel</router-link>
-        </li>
-
-        <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
-          <router-link class="nav-link"
-            :to="{ name: 'verify_mobile' }">Find User (Mobile)</router-link>
-        </li>
-
-        <!--
-        
-        <li class="nav-item" v-if="partnerallowed.includes(login_mode)">
-          <router-link class="nav-link"
-            :to="{ name: 'cancel_completed' }">Cancel Completed Orders</router-link>
-        </li>
-        
--->
 
         <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
           <a
@@ -214,13 +213,18 @@ onMounted(async () => {
 
               <li v-if="partnerallowed.includes(login_mode)">
                 <router-link class="nav-link" 
-                 :to="{ name: 'alertSettings' }">alertSettings</router-link>
+                 :to="{ name: 'alertSettings' }">Alerts Settings</router-link>
               </li>
 
 
               <li v-if="partnerallowed.includes(login_mode)">
                 <router-link class="nav-link" 
                  :to="{ name: 'api_keys' }">Integrations</router-link>
+              </li>
+
+              <li v-if="partnerallowed.includes(login_mode)">
+                <router-link class="nav-link" 
+                 :to="{ name: 'return_period' }">Return Period</router-link>
               </li>
 
               <li v-if="partnerStaffAllowed.includes(login_mode)">
