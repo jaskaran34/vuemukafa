@@ -335,7 +335,7 @@ onBeforeUnmount(() => {
             <div class="col-md-2">
               <div class="card bg-warning text-white">
                         <div class="card-header text-center border-bottom">
-                              <h5>Cards</h5>
+                              <h5>Tiers</h5>
                         </div>
                         <div class="card-body text-center">
                           {{dashboardInfo.cards}}  

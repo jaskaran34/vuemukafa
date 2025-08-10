@@ -8,6 +8,15 @@ const input_order_amt=ref(0);
 const input_redeem_amt=ref(0);
 const input_final_order_amt=ref(0);
 
+const disable_btn=ref(false);
+const mukafa_account=ref('');
+const mukafa_account_btn=ref(false);
+
+const otp_val=ref('');
+const otp_btn=ref(false);
+const otp_sent=ref('');
+
+
 watch([input_order_amt, input_redeem_amt], () => {
   input_final_order_amt.value = input_order_amt.value - input_redeem_amt.value;
 });
@@ -44,6 +53,7 @@ const phone_no = ref('');
 const ini = ref(true);
 
 const find_member = async () => {
+  mukafa_account_btn.value=true;
 
   errors.value.account='';
 errors.value.otp='';
@@ -54,7 +64,7 @@ errors.value.points='';
 
   try {
    
- let result = await findmember(document.getElementById('mukafa_account').value);
+ let result = await findmember(mukafa_account.value);
     member.value=result.member;
     member_account.value.member_carduid=result.cardUID;
     member_account.value.member_cardname=result.card_name;
@@ -73,10 +83,9 @@ errors.value.points='';
 
     transactions.value=false;
 
-    let otp_message_id=uuidv4();
-    document.getElementById('otp_message_id').value=otp_message_id;
+    otp_sent.value=uuidv4();
    
-        await sendotp(otp_message_id,member_account.value.member_unique_identifier,'issue');
+        await sendotp(otp_sent.value,member_account.value.member_unique_identifier,'issue');
     
     otp.value = true;
 
@@ -85,12 +94,14 @@ errors.value.points='';
 
    // console.log(member.value.phone);
   } catch (error) {
+    mukafa_account_btn.value=false;
     errors.value.account = 'An error occurred while fetching member data.';  
   }
 };
 
 const verify_otp = async () => {
 
+  otp_btn.value=true
   errors.value.account='';
 errors.value.otp='';
 errors.value.order_no='';
@@ -99,10 +110,10 @@ errors.value.points='';
  
 
 try{
-let otp_conf=await verify_otp_backend(document.getElementById('otp_message_id').value,
+let otp_conf=await verify_otp_backend(otp_sent.value,
                           member_account.value.member_unique_identifier,
                           'issue',
-                          document.getElementById('otp').value);
+                          otp_val.value);
 
                         
 
@@ -117,11 +128,13 @@ let otp_conf=await verify_otp_backend(document.getElementById('otp_message_id').
     }
     else{
       errors.value.otp='Invalid Otp';
+      otp_btn.value=false
     }
 
   }
   catch(error){
     errors.value.otp='Invalid Otp';
+    otp_btn.value=false
   }
     
     
@@ -139,6 +152,7 @@ const report=ref({
 });
 const issue_points = async () => {
 
+  disable_btn.value=true;
 
     const value_redeem = document.getElementById('mukafa_points').value;
 
@@ -148,7 +162,9 @@ const issue_points = async () => {
     if (!regex_redeem.test(value_redeem) || parseFloat(value_redeem) <= 0)
    { 
     errors.value.mukafa_points = 'Invalid Mukafa Amount. Enter Postive Integers less than or equal to ' + member_account.value.member_redeem_amt;
+    disable_btn.value=false;
     return false;
+    
    }
     }
 
@@ -167,27 +183,35 @@ const order_number=document.getElementById('order_no').value;
   if (!regex.test(value) || parseFloat(value) < 0)
    { 
     errors.value.order_amt = 'Invalid Order Amount';
+    disable_btn.value=false;
     return false;
+    
    }
 
    if (!order_number || !numberRegex.test(order_number)) { 
     errors.value.order_no = 'Invalid Order Number';
+    disable_btn.value=false;
     return false; 
+    
     }
 
 if(value< 0){
   errors.value.order_amt = 'Invalid Order Amount';
+  disable_btn.value=false;
   return false;
+  
 }
 
   try{
- let result=await addtransaction(value,order_number,member_account.value.member_unique_identifier,member_account.value.member_carduid);
- //console.log(result);
-  let result_tran;
+    let result_tran;
  if(value_redeem>0){
      result_tran=await redeempoints(value_redeem,order_number,member_account.value.member_unique_identifier,member_account.value.member_carduid);
 //console.log(result_tran);
  }
+
+ let result=await addtransaction(value,order_number,member_account.value.member_unique_identifier,member_account.value.member_carduid);
+ //console.log(result);
+  
  otp.value=false;
  ini.value=false;
  order.value=false;
@@ -212,6 +236,7 @@ report.value.redeem_points = result_tran.mukafa_points?.toString().trim() ? resu
    report.value.display=false;
    }, 5000);  
   }catch (error) {
+    disable_btn.value=false;
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     //console.error('Error:', errorMessage);
     errors.value.points = errorMessage;  
@@ -230,7 +255,6 @@ report.value.redeem_points = result_tran.mukafa_points?.toString().trim() ? resu
 
 <template>
   
-  <input type="hidden" value="" id="otp_message_id">
   <div v-if="ini" class="profile-container mt-3">
     
 
@@ -242,12 +266,13 @@ report.value.redeem_points = result_tran.mukafa_points?.toString().trim() ? resu
           <input
             type="text"
             id="mukafa_account"
+            v-model="mukafa_account"
             class="form-control"
           />
           <span v-if="errors.account" class="text-danger">{{ errors.account }}</span>
         </div>
       </div>
-      <button type="submit" id="enterbtn" class="btn btn-primary">Enter</button>
+      <button type="submit" id="enterbtn" :disabled="mukafa_account_btn" class="btn btn-primary">Enter</button>
       
     </form>
   </div>
@@ -274,12 +299,13 @@ report.value.redeem_points = result_tran.mukafa_points?.toString().trim() ? resu
           value=""
             type="text"
             id="otp"
+            v-model="otp_val"
             class="form-control"
           />
           <span v-if="errors.otp" class="text-danger">{{ errors.otp }}</span>
         </div>
       </div>
-      <button type="submit" class="btn btn-info">Verify</button>
+      <button type="submit" :disabled="otp_btn" class="btn btn-info">Verify</button>
 
       
     </form>
@@ -386,7 +412,7 @@ report.value.redeem_points = result_tran.mukafa_points?.toString().trim() ? resu
           
         </div>
       </div>
-      <button type="submit" class="btn btn-success">Add Purchase</button>
+      <button type="submit" :disabled="disable_btn" class="btn btn-success">Add Purchase</button>
 
       
 

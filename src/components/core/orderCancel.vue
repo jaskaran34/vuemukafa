@@ -418,11 +418,12 @@ const show_hide_partial= ()=>{
     <tr>
       <th>S.no</th>
       <th>Order Id</th>
+      <th v-if="user_type=='partner'">Store</th>
       <th>Mukafa No.</th>
       <th>Date</th>
-      <th>Purchase Amount</th>
-      <th>Mukafa Points</th>
-      <th>Redeemed Points</th> 
+      <th>Purchase Amt</th>
+      <th>Mukafa Pts</th>
+      <th>Redeemed Pts</th> 
       <th>Mukafa Benefits</th>    
       <th>Status</th>
     </tr>
@@ -432,9 +433,10 @@ const show_hide_partial= ()=>{
                     <tr>
                       <td>{{ (index + 1)}}</td>
                         <td style="text-align: left;">{{ transaction.note }}</td>
+                        <td style="text-align: left;" v-if="user_type=='partner'">{{ transaction.staff.name }}</td>
                         <td style="text-align: center;">{{ transaction.member.unique_identifier }}</td>
                         <td>{{ transaction.create_date }}</td>
-                        <td>{{ transaction.purchase_amount }}</td>
+                        <td style="text-align: right;">{{ transaction.purchase_amount }}</td>
                         <td style="text-align: right;">{{ transaction.points_received }}</td>
                         <td style="text-align: right;">{{ transaction.redeemed_points  }}</td>
                        <td style="text-align: right;">

@@ -12,6 +12,13 @@ const otp = ref(false);
 const order= ref(false);
 const transactions = ref(false);
 
+const disable_btn=ref(false);
+const mukafa_account=ref('');
+const mukafa_account_btn=ref(false);
+
+const otp_val=ref('');
+const otp_btn=ref(false);
+const otp_sent=ref('');
 
 const errors = ref({
   account: '',
@@ -45,8 +52,9 @@ const member_account=ref({
 });
 
 const find_member = async () => {
+  mukafa_account_btn.value=true;
   try {
-    let result = await findmember(document.getElementById('mukafa_account').value);
+    let result = await findmember(mukafa_account.value);
 
     member.value=result.member;
     member_account.value.member_carduid=result.cardUID;
@@ -68,10 +76,9 @@ const find_member = async () => {
     transactions.value=false;
 
 
-    let otp_message_id=uuidv4();
-    document.getElementById('otp_message_id').value=otp_message_id;
+    otp_sent.value=uuidv4();
    
-    await sendotp(otp_message_id,member_account.value.member_unique_identifier,'redeem');
+    await sendotp(otp_sent.value,member_account.value.member_unique_identifier,'redeem');
 
     otp.value = true;
 
@@ -79,12 +86,13 @@ const find_member = async () => {
 
    // console.log(member.value.phone);
   } catch (error) {
+    mukafa_account_btn.value=false;
     errors.value.account = 'An error occurred while fetching member data.';  
   }
 };
 
 const verify_otp = async () => {
-
+otp_btn.value=true
 errors.value.account='';
 errors.value.otp='';
 errors.value.order_no='';
@@ -93,10 +101,10 @@ errors.value.points='';
 
 
 try{
-let otp_conf=await verify_otp_backend(document.getElementById('otp_message_id').value,
+let otp_conf=await verify_otp_backend(otp_sent.value,
                         member_account.value.member_unique_identifier,
                         'redeem',
-                        document.getElementById('otp').value);
+                        otp_val.value);
 
                       
 
@@ -111,11 +119,13 @@ let otp_conf=await verify_otp_backend(document.getElementById('otp_message_id').
   }
   else{
     errors.value.otp='Invalid Otp';
+    otp_btn.value=false
   }
 
 }
 catch(error){
   errors.value.otp='Invalid Otp';
+  otp_btn.value=false
 }
   
   
@@ -130,6 +140,8 @@ function resetErrors() {
 
 const redeem_points = async () => {
 
+  disable_btn.value=true;
+
     resetErrors();
 
     const value = document.getElementById('mukafa_points').value;
@@ -141,20 +153,24 @@ const order_number=document.getElementById('order_no').value;
   if (!regex.test(value) || parseFloat(value) <= 0)
    { 
     errors.value.mukafa_points = 'Invalid Mukafa Amount. Enter Postive Integers less than or equal to ' + member_account.value.member_redeem_amt;
+    disable_btn.value=false;
     return false;
    }
 
    if (!order_number || !numberRegex.test(order_number)) { 
     errors.value.order_no = 'Invalid Order Number';
+    disable_btn.value=false;
     return false; 
     }
 
     if(parseInt(member_account.value.member_redeem_amt, 10)<1){
         errors.value.mukafa_points = 'Low Balance.:' + member_account.value.member_redeem_amt;
+        disable_btn.value=false;
         return false; 
     }
 
     if(parseInt(value, 10)>parseInt(member_account.value.member_redeem_amt, 10)){
+      disable_btn.value=false;
         errors.value.mukafa_points = 'Invalid Mukafa Amount. Enter Postive Integers less than or equal to ' + member_account.value.member_redeem_amt;
         return false;
     } 
@@ -183,6 +199,7 @@ const order_number=document.getElementById('order_no').value;
    report.value.display=false;
    }, 5000);  
   }catch (error) {
+    disable_btn.value=false;
     const errorMessage = error instanceof Error ? error.message : 'Unknown error';
     //console.error('Error:', errorMessage);
     errors.value.points = errorMessage;  
@@ -193,7 +210,7 @@ const order_number=document.getElementById('order_no').value;
 
 </script>
 <template>
-   <input type="hidden" value="" id="otp_message_id">
+
     <div v-if="ini" class="profile-container mt-3">
       <form @submit.prevent="find_member">
         <div class="form-row mb-3">
@@ -203,12 +220,13 @@ const order_number=document.getElementById('order_no').value;
             <input
               type="text"
               id="mukafa_account"
+              v-model="mukafa_account"
               class="form-control"
             />
             <span v-if="errors.account" class="text-danger">{{ errors.account }}</span>
           </div>
         </div>
-        <button type="submit" id="enterbtn" class="btn btn-primary">Enter</button>
+        <button type="submit" :disabled="mukafa_account_btn" id="enterbtn" class="btn btn-primary">Enter</button>
         
       </form>
     </div>
@@ -227,12 +245,13 @@ const order_number=document.getElementById('order_no').value;
           value=""
             type="text"
             id="otp"
+            v-model="otp_val"
             class="form-control"
           />
           <span v-if="errors.otp" class="text-danger">{{ errors.otp }}</span>
         </div>
       </div>
-      <button type="submit" class="btn btn-info">Verify</button>
+      <button type="submit" :disabled="otp_btn" class="btn btn-info">Verify</button>
 
       
     </form>
@@ -311,7 +330,7 @@ const order_number=document.getElementById('order_no').value;
           <span v-if="errors.mukafa_points" class="text-danger">{{ errors.mukafa_points }}</span>
         </div>
       </div>
-      <button type="submit" class="btn btn-success">Redeem</button>
+      <button type="submit" :disabled="disable_btn" class="btn btn-success">Redeem</button>
 
       
 
