@@ -433,8 +433,8 @@ const show_hide_partial= ()=>{
                     <tr>
                       <td>{{ (index + 1)}}</td>
                         <td style="text-align: left;">{{ transaction.note }}</td>
-                        <td style="text-align: left;" v-if="user_type=='partner'">{{ transaction.staff.name }}</td>
-                        <td style="text-align: center;">{{ transaction.member.unique_identifier }}</td>
+                        <td style="text-align: left; " v-if="user_type=='partner'">{{ transaction.staff.name }}</td>
+                        <td style="text-align: left;">{{ transaction.member.unique_identifier }}</td>
                         <td>{{ transaction.create_date }}</td>
                         <td style="text-align: right;">{{ transaction.purchase_amount }}</td>
                         <td style="text-align: right;">{{ transaction.points_received }}</td>
@@ -558,6 +558,7 @@ const show_hide_partial= ()=>{
 .table td {
   text-align: center;
   vertical-align: middle;
+  font-size: 14px;
 }
 .btn.active {
     background-color: #007bff; /* Bootstrap primary blue */
