@@ -3,6 +3,9 @@ import { watch, ref, onMounted } from 'vue'
 import coupon_logic from '@/composables/coupon.js'
 const { fetch_coupons,assign_coupons } = coupon_logic()
 
+import login_code from '@/composables/auth.js';
+const {  sendotp,verify_otp_backend} = login_code();
+
 import { useAuthStore } from '@/store/authStore'
 import { useRoute,useRouter } from 'vue-router'
 const route = useRoute();
@@ -76,31 +79,61 @@ function goToPage(page) {
   currentPage.value = page
   fetchCoupons()
 }
+const otp_message_id=ref('');
+import { v4 as uuidv4 } from 'uuid';
+const otp_val=ref('');
 
+async function issue_coupons() {
+  try {
+    if (selected.value.length === 0) {
+      window.toast.warning('⚠ Please select at least one coupon.');
+      return;
+    }
 
-async function issue_coupons(){
- 
-  
- if (selected.value.length === 0) {
-  window.toast.warning('Select Coupons');
-  return;
+    otp_message_id.value = uuidv4();
+    const resp = await sendotp(otp_message_id.value, authStore.user.id, 'list_coupons');
+
+    if (resp?.message === 'otp sent') {
+      window.toast.success('✅ OTP has been sent to your registered contact.');
+      show_otp_box.value = true;
+    } else {
+      window.toast.error('❌ Failed to send OTP. Please try again.');
+    }
+
+  } catch (error) {
+    console.error('Error in issue_coupons:', error);
+    window.toast.error('🚫 Something went wrong while issuing coupons.');
+  }
 }
-  show_otp_box.value=true;
-}
 
-async function verify_otp(){
+async function verify_otp() {
+  try {
+    const otp_conf = await verify_otp_backend(
+      otp_message_id.value,
+      authStore.user.id,
+      'issue_coupons',
+      otp_val.value
+    );
 
-    
-  const  payload=
-      {
-        'phone':country_code.value+user_mobile.value,
-        'coupons':[...selected.value]
-        }
- 
-        await assign_coupons(payload);
-    window.toast.success('Issued');
+    if (otp_conf !== 'ok') {
+      window.toast.error('❌ OTP is invalid. Please try again.');
+      return;
+    }
 
-await reloadRoute(); 
+    const payload = {
+      phone: country_code.value + user_mobile.value,
+      coupons: [...selected.value]
+    };
+
+    await assign_coupons(payload);
+    window.toast.success('🎉 Coupons have been successfully issued.');
+
+    await reloadRoute();
+
+  } catch (error) {
+    console.error('Error in verify_otp:', error);
+    window.toast.error('🚫 Failed to verify OTP or issue coupons.');
+  }
 }
 
 const reloadRoute = async() => {
@@ -148,7 +181,7 @@ watch(perPage, fetchCoupons)
       <div class="row g-4 bg-light border rounded p-3 mb-4 mt-2" v-if="show_otp_box">
         <div class="col-md-7">
           <label class="form-label fw-semibold" style="font-size: 13px;">Enter OTP sent to Store ({{ staff_contact }})</label>
-          <input type="text" class="form-control" placeholder="OTP to Store" />
+          <input type="text" class="form-control" placeholder="OTP to Store" v-model="otp_val" />
         </div>
 <!--        <div class="col-md-4">
           <label class="form-label fw-semibold" style="font-size: 13px;">Enter OTP sent to Customer at ({{country_code}}-{{user_mobile}})</label>
