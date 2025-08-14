@@ -56,7 +56,9 @@ const find_coupon = async () => {
    
 try{
      const obj={
-      'code': coupon_code.value
+      'code': coupon_code.value,
+      "customer_phone": "+917889481714",
+      "integration": "mukafa_admin"
     }
     const result = await findcoupon(obj);
      console.log(result);
