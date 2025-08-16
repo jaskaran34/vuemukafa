@@ -191,6 +191,64 @@ setTimeout(() => {
   }
 
 }
+const exportCsv = () => {
+  if (!transactions.value.length) {
+    window.toast.warning("No data to export");
+    return;
+  }
+
+  // Prepare CSV headers
+  const headers = [
+    "S.no",
+    "Order Id",
+    "Store",
+    "Mukafa No.",
+    "Date",
+    "Purchase Amt",
+    "Mukafa Pts",
+    "Redeemed Pts",
+    "Mukafa Benefits",
+    "Status"
+  ];
+
+  // Prepare CSV rows
+  const rows = transactions.value.map((transaction, index) => [
+    index + 1,
+    transaction.note,
+    user_type.value === "partner" ? transaction.staff?.name || "" : "Jumbosouq Admin",
+    transaction.member?.unique_identifier || "",
+    transaction.create_date,
+    transaction.purchase_amount,
+    transaction.points_received,
+    transaction.redeemed_points,
+    transaction.tran_id_tier_change_bonus
+      ? transaction.Tier_change_Bonus
+      : transaction.tran_id_welcome_bonus
+      ? transaction.Welcome_Bonus
+      : "",
+    transaction.status
+  ]);
+
+  // Convert to CSV string
+  let csvContent = [headers, ...rows]
+    .map(row =>
+      row
+        .map(value => `"${String(value).replace(/"/g, '""')}"`) // Escape quotes
+        .join(",")
+    )
+    .join("\n");
+
+  // Download CSV file
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.setAttribute("href", url);
+  link.setAttribute("download", `transactions_${new Date().toISOString().slice(0, 10)}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
+
 const reset_params = () => {
   mukafa_no.value='';
   search_orderid.value='';
@@ -336,9 +394,13 @@ const show_hide_partial= ()=>{
         
       
          By Order Date<input type="date" v-model="from_date"  @change="fetchTransactions()" ><input type="date" v-model="to_date"  @change="fetchTransactions()">
-         <button class="btn btn-warning text-white" @click="reset_params()" style="height: 36px;
+        
+        <button class="btn btn-warning text-white" @click="reset_params()" style="height: 36px;
     width: 100px;
-    float: right;">Reset</button>
+    float: right;">Reset</button><button class="btn btn-success text-white" @click="exportCsv()" style="height: 36px;
+    width: 100px;margin-right: 1px;
+    float: right;">Export Csv</button>
+         
         </div></th>
       
         </tr>
