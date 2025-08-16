@@ -397,7 +397,7 @@ const show_hide_partial= ()=>{
         
         <button class="btn btn-warning text-white" @click="reset_params()" style="height: 36px;
     width: 100px;
-    float: right;">Reset</button><button class="btn btn-success text-white" @click="exportCsv()" style="height: 36px;
+    float: right;">Reset</button><button v-if="user_type=='partner'" class="btn btn-success text-white" @click="exportCsv()" style="height: 36px;
     width: 100px;margin-right: 1px;
     float: right;">Export Csv</button>
          
