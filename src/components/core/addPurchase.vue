@@ -1,5 +1,6 @@
 <script setup>
-import { ref,watch } from 'vue';
+import { ref,watch,onBeforeUnmount, nextTick } from 'vue';
+import { Html5Qrcode } from 'html5-qrcode'
 import login_code from '@/composables/auth.js';
 const { findmember,addtransaction,redeempoints,member_tran_history,sendotp,verify_otp_backend } = login_code();
 import { v4 as uuidv4 } from 'uuid';
@@ -15,6 +16,21 @@ const mukafa_account_btn=ref(false);
 const otp_val=ref('');
 const otp_btn=ref(false);
 const otp_sent=ref('');
+
+
+onBeforeUnmount(async () => {
+  if (html5QrCode) {
+    try {
+      if (isScanning) {
+        await html5QrCode.stop();
+        isScanning = false;
+      }
+      await html5QrCode.clear();
+    } catch (err) {
+      console.warn("Error cleaning up QR scanner:", err);
+    }
+  }
+});
 
 
 watch([input_order_amt, input_redeem_amt], () => {
@@ -98,6 +114,64 @@ errors.value.points='';
     errors.value.account = 'An error occurred while fetching member data.';  
   }
 };
+
+const scannedText = ref('')
+const showScanner = ref(false)
+
+
+let html5QrCode = null
+
+let isScanning = false; // ✅ Manual flag for safe stop()
+let scanHandled = false; // ✅ prevent duplicate scan handling
+
+
+const open_camera = async () => {
+  showScanner.value = true;
+  await nextTick(); // wait for DOM to render
+
+  const qrRegionId = "qr-reader";
+  html5QrCode = new Html5Qrcode(qrRegionId);
+  scanHandled = false;
+
+  const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+
+  try {
+    await html5QrCode.start(
+      { facingMode: "environment" },
+      config,
+      async (decodedText) => {
+        if (scanHandled) return; // ✅ ignore repeated scans
+        scanHandled = true;
+
+        scannedText.value = decodedText;
+        //alert(scannedText.value);
+
+        //const urlParts = decodedText.split('/');
+        mukafa_account.value = scannedText.value
+
+        await find_member();
+
+        if (isScanning && html5QrCode) {
+          try {
+            await html5QrCode.stop();
+            await html5QrCode.clear();
+          } catch (err) {
+            console.warn("Error while stopping scanner after scan:", err);
+          }
+        }
+
+        isScanning = false;
+        showScanner.value = false;
+      }
+    );
+
+    isScanning = true;
+
+  } catch (err) {
+    console.error("Unable to start QR scanner", err);
+  }
+};
+
 
 const verify_otp = async () => {
 
@@ -275,6 +349,9 @@ report.value.redeem_points = result_tran.mukafa_points?.toString().trim() ? resu
       <button type="submit" id="enterbtn" :disabled="mukafa_account_btn" class="btn btn-primary">Enter</button>
       
     </form>
+    <hr/>
+    <button type="button" class="btn btn-success" :disabled="mukafa_account_btn" @click="open_camera">Scan QR Code</button>
+            <div v-if="showScanner" id="qr-reader" style="width: 300px; margin-top: 20px;"></div>
   </div>
 <!--
   <div v-if="recent_partner" class="profile-container mt-3">

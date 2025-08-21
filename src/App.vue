@@ -29,6 +29,7 @@ import SidebarComponent from "@/components/design/SidebarComponent.vue";
 import NavbarComponent from "@/components/design/NavbarComponent.vue";
 import { useAuthStore } from '@/store/authStore';
 import { computed, onMounted } from "vue";
+import "@fortawesome/fontawesome-free/css/all.min.css";
 
 import { useToast } from 'vue-toastification'
 

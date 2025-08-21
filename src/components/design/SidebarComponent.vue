@@ -46,10 +46,10 @@ onMounted(async () => {
             :to="{ name: 'addPurchase' }">Add Purchase</router-link>
         </li>
 
-              <li class="nav-item" v-if="partnerallowed.includes(login_mode)">
+             <!-- <li class="nav-item" v-if="partnerallowed.includes(login_mode)">
           <router-link class="nav-link"
             :to="{ name: 'issue_points' }">Issue Points</router-link>
-        </li>
+        </li>-->
 
         <li class="nav-item" v-if="partnerStaffAllowed.includes(login_mode)">
           <router-link class="nav-link"

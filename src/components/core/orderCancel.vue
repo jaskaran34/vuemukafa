@@ -1,7 +1,7 @@
 <script setup>
 import { ref, onMounted,watch } from "vue";
 import login_code from '@/composables/auth.js';
-const { allorders,cancel_order,sendotp,verify_otp_backend} = login_code();
+const { allorders,cancel_order,sendotp,verify_otp_backend,getstaff} = login_code();
 import { useAuthStore } from '@/store/authStore';
 const mukafa_no = ref("");
 import { v4 as uuidv4 } from 'uuid';
@@ -18,6 +18,9 @@ const cancel_type=ref('');
 const btn_disabled=ref('');
 const init_cancel =ref(false);
 const partial_cancel =ref(false);
+
+const staffData = ref([]);
+const selectedStaff = ref('#')
 
 
 const transactions = ref([]); // Store transaction data
@@ -328,14 +331,24 @@ let otp_conf=await verify_otp_backend(document.getElementById('otp_message_id').
 
 }
 // Fetch initial data on component mount
-onMounted(() => {
+onMounted( async() => {
   if (authStore.token) {
     user_type.value=authStore.user_type;
-   
-  fetchTransactions();
+  
+    await get_staff();
+    await fetchTransactions();
+
   }
 
 });
+
+async function get_staff() {
+  const staffList=await getstaff();
+
+  staffData.value = staffList; 
+  
+  
+}
 
 const filterTransactions = (status) => {
   filterStatus.value = status;
@@ -384,26 +397,41 @@ const show_hide_partial= ()=>{
       <thead class="table-light align-middle">
     <!-- Filter and Pagination Row -->
     <tr>
-      <th colspan="10">
-        <div style="display: inline-block; width: 100%; float: right;">
-      <label style="float: left;font-size: large;">Filter Results:</label>  
-      <input style="float: left;" type="text"  v-model="search_orderid" placeholder="By Order ID" >
-      <input  style="float: left;" type="text"  v-model="mukafa_no" placeholder="By Mukafa No" >
+  <th colspan="10">
+    <div style="display: flex; justify-content: flex-end; width: 100%;">
+      <div class="input-group" style="flex: 1; flex-wrap: wrap;">
         
-          
-        
-      
-         By Order Date<input type="date" v-model="from_date"  @change="fetchTransactions()" ><input type="date" v-model="to_date"  @change="fetchTransactions()">
-        
-        <button class="btn btn-warning text-white" @click="reset_params()" style="height: 36px;
-    width: 100px;
-    float: right;">Reset</button><button v-if="user_type=='partner'" class="btn btn-success text-white" @click="exportCsv()" style="height: 36px;
-    width: 100px;margin-right: 1px;
-    float: right;">Export Csv</button>
-         
-        </div></th>
-      
-        </tr>
+        <span class="input-group-text fw-bold">
+          Filter <i class="fa-solid fa-filter ms-2 text-secondary"></i>
+        </span>
+        <input type="text" class="comwidth" v-model="search_orderid" placeholder="By Order ID">
+        <input type="text" class="comwidth" v-model="mukafa_no" placeholder="By Mukafa No">
+
+        <select v-model="selectedStaff" class="comwidth">
+          <option value="#" selected>Select Store</option>
+          <option v-for="(staff, index) in staffData" :key="index" :value="staff.id">
+            {{ staff.name }}---{{ staff.email }}
+          </option>
+        </select>
+
+        <span class="input-group-text fw-bold">
+          Order Date <i class="fa fa-calendar ms-2 text-secondary"></i>
+        </span>
+        <input type="date" v-model="from_date" class="comwidth" @change="fetchTransactions()">
+        <input type="date" v-model="to_date" class="comwidth" @change="fetchTransactions()">
+
+        <!-- Buttons in a separate flex container aligned right -->
+        <div style="margin-left: auto; display: flex; gap: 5px;">
+          <button v-if="user_type=='partner'" class="btn btn-success text-white" @click="exportCsv()">Export Csv <i class="fa-solid fa-download"></i></button>
+          <button class="btn btn-warning text-white" @click="reset_params()">Reset <i class="fa fa-refresh" aria-hidden="true"></i>
+</button>
+        </div>
+
+      </div>
+    </div>
+  </th>
+</tr>
+
     <tr>
       <th colspan="5">
         <div class="d-flex align-items-center">
@@ -471,6 +499,8 @@ const show_hide_partial= ()=>{
             <option value="10">10 Records</option>
             <option value="25">25 Records</option>
             <option value="50">50 Records</option>
+            <option value="100">100 Records</option>
+            <option value="500">500 Records</option>
           </select>
           
         </div>
@@ -627,4 +657,12 @@ const show_hide_partial= ()=>{
     color: #fff; /* White text */
     border-color: #007bff; /* Optional: Match border with background */
   }
+.comclass{
+  height: 30px;
+ 
+}
+.comwidth{
+  width: 150px;
+  border: 1px solid black;
+}  
 </style>

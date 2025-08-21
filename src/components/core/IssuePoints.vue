@@ -34,9 +34,10 @@ const open_camera = async () => {
         scanHandled = true;
 
         scannedText.value = decodedText;
+        //alert(scannedText.value);
 
-        const urlParts = decodedText.split('/');
-        mukafa_account.value = urlParts[6] || '';
+        //const urlParts = decodedText.split('/');
+        mukafa_account.value = scannedText.value
 
         await find_member();
 
