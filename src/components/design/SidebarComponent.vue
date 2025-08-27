@@ -173,6 +173,12 @@ onMounted(async () => {
                :to="{ name: 'otp_reoort' }">Otp Report</router-link>
               </li>
 
+              <li v-if="partnerallowed.includes(login_mode)">
+                <router-link class="nav-link" 
+               :to="{ name: 'magento_log_reoort' }">Magento Log Report</router-link>
+              </li>
+
+              
               <li v-if="partnerStaffAllowed.includes(login_mode)">
                 <router-link class="nav-link" 
                  :to="{ name: 'report_transactions' }">Transactions</router-link>

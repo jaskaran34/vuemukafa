@@ -688,6 +688,20 @@ console.log(res.data);
       return res
     }
 
+    
+
+
+    const magento_log_report= async () => {
+
+      let url =`${authStore.baseURL}/${authStore.user_type}/magento-sync-logs`;
+      let res = await securedApi.get(url,{
+        headers: {
+          Authorization: `Bearer ${authStore.token}`
+        }
+      });
+      return res
+    }
+
         const otp_report= async () => {
 
       let url =`${authStore.baseURL}/${authStore.user_type}/otp_report`;
@@ -941,6 +955,7 @@ console.log(res.data);
         toggle_alert_settings,
         getReturnPeriod,
         set_return_period,
-        component_register
+        component_register,
+        magento_log_report
       };
 }

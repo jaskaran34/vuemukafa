@@ -49,6 +49,7 @@ import redeemCoupons from '@/components/coupon/staff/redeemCoupons.vue';
 import UpdatePassword from '@/components/auth/UpdatePassword.vue';
 import CouponReAssign from '@/components/coupon/couponReAssign.vue';
 import OtpReport from '@/components/core/Reports/OtpReport.vue';
+import MagentoLog from '@/components/core/Reports/MagentoLog.vue';
 import CouponReport from '@/components/coupon/Reports/CouponReport.vue';
 
 import ReturnPeriod from '@/components/core/settings/ReturnPeriod.vue';
@@ -77,6 +78,9 @@ const routes = [
 
    { path: '/otp_report', name: 'otp_reoort', component: OtpReport, meta: { requiresAuth: true } },
 
+   { path: '/magento_log_reoort', name: 'magento_log_reoort', component: MagentoLog, meta: { requiresAuth: true } },
+
+   
 
   { path: '/settings_addstaff', name: 'settings_addstaff', component: AddStaff, meta: { requiresAuth: true } },
   { path: '/settings_bankaccounts', name: 'settings_bankaccounts', component: BankAccounts, meta: { requiresAuth: true } },
